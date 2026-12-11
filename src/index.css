@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Class-based dark mode, so a saved choice can override the phone setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Calm colour palette, defined once and used as Tailwind classes
    e.g. bg-brand, text-ink, border-line */
 @theme {
@@ -11,9 +14,25 @@
   --color-line: #e1e8e6;
   --color-brand: #2f6f68;
   --color-brand-dark: #245750;
+  --color-brand-ink: #245750;
   --color-brand-soft: #e4efec;
   --color-accent: #c98a2b;
   --color-accent-soft: #fbf1df;
+}
+
+/* Same names, darker surfaces. brand stays deep enough for white button text. */
+.dark {
+  --color-canvas: #101716;
+  --color-surface: #1b2624;
+  --color-ink: #e8f1ef;
+  --color-muted: #adbfbb;
+  --color-line: #334643;
+  --color-brand: #2f7d74;
+  --color-brand-dark: #26655e;
+  --color-brand-ink: #9fd4cc;
+  --color-brand-soft: #20312e;
+  --color-accent: #e3b15a;
+  --color-accent-soft: #3a2e1a;
 }
 
 html {
@@ -30,4 +49,33 @@ body {
 :focus-visible {
   outline: 3px solid color-mix(in srgb, var(--color-brand) 60%, white);
   outline-offset: 2px;
+}
+
+.dark :focus-visible {
+  outline-color: var(--color-brand-ink);
+}
+
+/* A few pieces, transform only, removed from the page after they finish. */
+.confetti-piece {
+  position: fixed;
+  top: 0;
+  z-index: 40;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confetti-fall 1.35s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translate3d(var(--dx), 72vh, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece {
+    display: none;
+  }
 }

@@ -1,17 +1,34 @@
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, Link } from 'react-router-dom'
 import { navItems } from './nav'
-import { ProfileIcon, SearchIcon } from './icons'
+import { MoonIcon, ProfileIcon, SearchIcon, SunIcon } from './icons'
 import { useStore } from '../store/storeContext'
 
 function navClass({ isActive }: { isActive: boolean }) {
   return [
     'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition-colors',
-    isActive ? 'bg-brand-soft text-brand-dark' : 'text-muted hover:bg-canvas hover:text-ink',
+    isActive ? 'bg-brand-soft text-brand-ink' : 'text-muted hover:bg-canvas hover:text-ink',
   ].join(' ')
 }
 
+function useResolvedDark(theme: 'system' | 'light' | 'dark'): boolean {
+  const [systemDark, setSystemDark] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = () => setSystemDark(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  if (theme === 'dark') return true
+  if (theme === 'light') return false
+  return systemDark
+}
+
 export function Layout() {
-  const { state } = useStore()
+  const { state, setTheme } = useStore()
+  const dark = useResolvedDark(state.theme)
   const initial = state.name.trim().charAt(0).toUpperCase() || '?'
 
   return (
@@ -26,9 +43,19 @@ export function Layout() {
           <div className="flex items-center gap-1">
             <button
               type="button"
+              aria-pressed={dark}
+              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              onClick={() => setTheme(dark ? 'light' : 'dark')}
+              className="grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-canvas hover:text-ink"
+            >
+              {dark ? <SunIcon /> : <MoonIcon />}
+            </button>
+            <button
+              type="button"
               aria-label="Search (coming soon)"
               title="Search (coming soon)"
-              className="grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-canvas hover:text-ink"
+              className="hidden h-11 w-11 place-items-center rounded-full text-muted hover:bg-canvas hover:text-ink sm:grid"
             >
               <SearchIcon />
             </button>
@@ -60,7 +87,7 @@ export function Layout() {
               ))}
             </ul>
           </nav>
-          <p className="mt-8 px-3 text-xs text-muted">Version 0.1</p>
+          <p className="mt-8 px-3 text-xs text-muted">Version 0.2</p>
         </aside>
 
         {/* Page content. Bottom padding leaves room for the phone tab bar. */}
@@ -83,7 +110,7 @@ export function Layout() {
                 className={({ isActive }) =>
                   [
                     'flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium',
-                    isActive ? 'text-brand-dark' : 'text-muted',
+                    isActive ? 'text-brand-ink' : 'text-muted',
                   ].join(' ')
                 }
               >

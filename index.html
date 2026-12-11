@@ -8,6 +8,24 @@
     <meta name="theme-color" content="#2f6f68" />
     <meta name="description" content="A personal AI and machine learning learning companion." />
     <title>AI Learning Companion</title>
+    <script>
+      // Apply the saved theme before React paints, so the first frame is not a flash of the wrong colours.
+      (function () {
+        try {
+          var theme = 'system'
+          var raw = localStorage.getItem('ai-learning-companion:v1')
+          if (raw) {
+            var saved = JSON.parse(raw)
+            if (saved && (saved.theme === 'light' || saved.theme === 'dark' || saved.theme === 'system')) theme = saved.theme
+          }
+          var dark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) document.documentElement.classList.add('dark')
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', dark ? '#101716' : '#2f6f68')
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

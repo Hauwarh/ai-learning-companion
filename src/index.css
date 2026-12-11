@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/* Calm colour palette, defined once and used as Tailwind classes
+   e.g. bg-brand, text-ink, border-line */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-canvas: #f5f7f6;
+  --color-surface: #ffffff;
+  --color-ink: #1d2b29;
+  --color-muted: #556663;
+  --color-line: #e1e8e6;
+  --color-brand: #2f6f68;
+  --color-brand-dark: #245750;
+  --color-brand-soft: #e4efec;
+  --color-accent: #c98a2b;
+  --color-accent-soft: #fbf1df;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-canvas text-ink font-sans antialiased;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Visible keyboard focus for accessibility */
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-brand) 60%, white);
+  outline-offset: 2px;
+}

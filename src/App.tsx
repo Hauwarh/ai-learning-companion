@@ -18,7 +18,7 @@ function AppRoutes() {
   if (!state.name) return <Welcome />
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />

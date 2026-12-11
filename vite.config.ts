@@ -3,8 +3,13 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// The app is hosted on GitHub Pages under a subpath:
+// https://hauwarh.github.io/ai-learning-companion/
+const base = '/ai-learning-companion/'
+
 // https://vite.dev/config/
 export default defineConfig({
+  base,
   plugins: [
     react(),
     tailwindcss(),
@@ -17,8 +22,9 @@ export default defineConfig({
         name: 'AI Learning Companion',
         short_name: 'Learn Companion',
         description: 'A personal AI and machine learning learning companion.',
-        start_url: '/',
-        scope: '/',
+        id: base,
+        start_url: base,
+        scope: base,
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#f5f7f6',
@@ -31,7 +37,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
-        navigateFallback: '/index.html',
+        // Offline / deep links inside the app are served the app's index.html.
+        navigateFallback: base + 'index.html',
       },
     }),
   ],

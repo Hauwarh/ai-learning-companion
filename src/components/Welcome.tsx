@@ -19,7 +19,7 @@ export function Welcome() {
   return (
     <main className="flex min-h-dvh items-center justify-center px-5 py-10">
       <div className="w-full max-w-sm rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
-        <img src="/pwa-192x192.png" alt="" className="mb-5 h-16 w-16 rounded-2xl" />
+        <img src={import.meta.env.BASE_URL + "pwa-192x192.png"} alt="" className="mb-5 h-16 w-16 rounded-2xl" />
         <h1 className="text-2xl font-semibold tracking-tight">Welcome to AI Learning Companion</h1>
         <p className="mt-2 text-[15px] text-muted">
           Your personal space to learn AI and machine learning, one day at a time. What should we call you?

@@ -3,7 +3,7 @@
 export type ExplanationBlock =
   | { type: 'p'; text: string }
   | { type: 'list'; items: string[] }
-  | { type: 'code'; code: string }
+  | { type: 'code'; code: string; language: string }
 
 export function parseExplanation(source: string): ExplanationBlock[] {
   const normalised = source.replace(/\r\n/g, '\n').trim()
@@ -14,8 +14,9 @@ export function parseExplanation(source: string): ExplanationBlock[] {
 
   chunks.forEach((chunk, index) => {
     if (index % 2 === 1) {
-      const code = stripLanguageLine(chunk).trim()
-      if (code) blocks.push({ type: 'code', code })
+      const fenced = stripLanguageLine(chunk)
+      const code = fenced.code.trim()
+      if (code) blocks.push({ type: 'code', code, language: fenced.language })
       return
     }
     for (const paragraph of chunk.split(/\n\s*\n/)) {
@@ -35,10 +36,10 @@ export function parseExplanation(source: string): ExplanationBlock[] {
   return blocks
 }
 
-function stripLanguageLine(chunk: string): string {
+function stripLanguageLine(chunk: string): { language: string; code: string } {
   const nl = chunk.indexOf('\n')
-  if (nl === -1) return chunk
+  if (nl === -1) return { language: '', code: chunk }
   const first = chunk.slice(0, nl).trim()
-  if (/^[a-zA-Z0-9_+-]+$/.test(first)) return chunk.slice(nl + 1)
-  return chunk
+  if (/^[a-zA-Z0-9_+-]+$/.test(first)) return { language: first.toLowerCase(), code: chunk.slice(nl + 1) }
+  return { language: '', code: chunk }
 }

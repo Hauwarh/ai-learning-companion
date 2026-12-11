@@ -144,6 +144,22 @@ export function modulePercent(module: Module, completed: Record<string, boolean>
   return Math.round((done / lessons.length) * 100)
 }
 
+export function overallProgress(completed: Record<string, boolean>): { done: number; total: number } {
+  return {
+    total: lessonPath.length,
+    done: lessonPath.filter((ref) => Boolean(completed[ref.lesson.id])).length,
+  }
+}
+
+/** A topic counts as studied when at least one of its lessons is complete. */
+export function topicStudy(completed: Record<string, boolean>): { studied: number; total: number } {
+  const topics = coreModules.flatMap((module) => module.topics)
+  return {
+    total: topics.length,
+    studied: topics.filter((topic) => topic.lessons.some((lesson) => completed[lesson.id])).length,
+  }
+}
+
 export function lessonProgress(module: Module, completed: Record<string, boolean>): { done: number; total: number } {
   const lessons = module.topics.flatMap((topic) => topic.lessons)
   return {

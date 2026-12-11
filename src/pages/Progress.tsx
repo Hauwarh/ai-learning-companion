@@ -1,7 +1,9 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import { Placeholder } from './Placeholder'
+import { Link } from 'react-router-dom'
 import { useStore } from '../store/storeContext'
-import { migrateState } from '../store/storage'
+import { migrateState, visibleStreak } from '../store/storage'
+import { coreModules, lessonPath, modulePercent, overallProgress, topicStudy } from '../data/curriculum'
+import { ProgressBar } from '../components/ProgressBar'
 import { DownloadIcon, UploadIcon } from '../components/icons'
 
 export function Progress() {
@@ -10,6 +12,14 @@ export function Progress() {
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
   const [editing, setEditing] = useState(false)
   const [draftName, setDraftName] = useState(state.name)
+
+  const overall = overallProgress(state.completedLessons)
+  const topics = topicStudy(state.completedLessons)
+  const streak = visibleStreak(state)
+  const overallPct = overall.total === 0 ? 0 : Math.round((overall.done / overall.total) * 100)
+  const notesWritten = Object.values(state.videoNotes).filter((note) => note.text.trim()).length
+  const resourcesDone = Object.values(state.resourceMarks).filter((mark) => mark === 'done').length
+  const revision = lessonPath.filter((ref) => state.reviseLessons[ref.lesson.id])
 
   function backup() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
@@ -25,9 +35,9 @@ export function Progress() {
     setMessage({ kind: 'ok', text: 'Backup downloaded. Keep the file somewhere safe.' })
   }
 
-  async function restore(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    e.target.value = '' // allow picking the same file again later
+  async function restore(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
     if (!file) return
     try {
       const parsed: unknown = JSON.parse(await file.text())
@@ -44,12 +54,73 @@ export function Progress() {
     'inline-flex h-12 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold transition-colors'
 
   return (
-    <Placeholder
-      title="My Progress"
-      version="V0.3"
-      description="Detailed progress, streaks and quiz history will appear here."
-    >
-      {/* Learner */}
+    <div className="mx-auto max-w-3xl space-y-6">
+      <header>
+        <h1 className="text-[26px] font-semibold tracking-tight sm:text-3xl">My Progress</h1>
+        <p className="mt-1 text-[15px] text-muted">Counted from the lessons and resources you mark on this phone.</p>
+      </header>
+
+      <section aria-label="Summary" className="grid grid-cols-2 gap-3">
+        <Stat label="Lessons completed" value={`${overall.done} of ${overall.total}`} />
+        <Stat label="Topics studied" value={`${topics.studied} of ${topics.total}`} />
+        <Stat label="Days studied" value={String(state.studyDates.length)} />
+        <Stat label="Current streak" value={streak === 1 ? '1 day' : `${streak} days`} />
+        <Stat label="Resources done" value={String(resourcesDone)} />
+        <Stat label="Notes written" value={String(notesWritten)} />
+      </section>
+
+      <section aria-labelledby="overall" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+        <h2 id="overall" className="sr-only">
+          Overall progress
+        </h2>
+        <ProgressBar label="Overall" value={overallPct} />
+        <div className="mt-4 space-y-3">
+          {coreModules.map((module) => (
+            <ProgressBar
+              key={module.id}
+              label={`${module.number}. ${module.shortTitle}`}
+              value={modulePercent(module, state.completedLessons)}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="revise" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+        <h2 id="revise" className="text-xs font-semibold uppercase tracking-wider text-muted">
+          Needs revision
+        </h2>
+        {revision.length === 0 ? (
+          <p className="mt-2 text-[15px] text-muted">
+            Nothing flagged. On a lesson, tap the flag beside the title to mark it Revise this.
+          </p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {revision.map((ref) => (
+              <li key={ref.lesson.id}>
+                <Link to={`/lesson/${ref.lesson.id}`} className="block rounded-xl bg-canvas px-3 py-3">
+                  <span className="block font-medium leading-snug">{ref.lesson.title}</span>
+                  <span className="mt-0.5 block text-sm text-muted">
+                    {ref.module.shortTitle} · {ref.topic.title}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="assessments" className="rounded-2xl border border-dashed border-line bg-surface p-4 text-center sm:p-5">
+        <h2 id="assessments" className="text-xs font-semibold uppercase tracking-wider text-muted">
+          Assessment results
+        </h2>
+        <span className="mt-3 inline-block rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
+          Coming in V0.6
+        </span>
+        <p className="mx-auto mt-3 max-w-md text-[15px] text-muted">
+          Quiz scores will show up here once assessments exist. Nothing is graded yet.
+        </p>
+      </section>
+
       <section aria-labelledby="learner" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
         <h2 id="learner" className="text-xs font-semibold uppercase tracking-wider text-muted">
           Learner
@@ -71,8 +142,8 @@ export function Progress() {
         ) : (
           <form
             className="mt-2 flex flex-col gap-2 sm:flex-row"
-            onSubmit={(e) => {
-              e.preventDefault()
+            onSubmit={(event) => {
+              event.preventDefault()
               if (draftName.trim()) {
                 setName(draftName)
                 setEditing(false)
@@ -85,7 +156,7 @@ export function Progress() {
             <input
               id="edit-name"
               value={draftName}
-              onChange={(e) => setDraftName(e.target.value)}
+              onChange={(event) => setDraftName(event.target.value)}
               className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-canvas px-4 text-base outline-none focus:border-brand"
             />
             <button type="submit" className={`${btn} bg-brand text-white hover:bg-brand-dark`}>
@@ -95,14 +166,13 @@ export function Progress() {
         )}
       </section>
 
-      {/* Backup and restore */}
       <section aria-labelledby="backup" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
         <h2 id="backup" className="text-xs font-semibold uppercase tracking-wider text-muted">
           Backup &amp; restore
         </h2>
         <p className="mt-2 text-[15px] text-muted">
-          Your progress and the Python you write in the code session are saved in this browser on this device. If you
-          clear your browser data they would be lost, so download a backup now and then. You can restore it here later.
+          Your lessons, video notes, code-along text, and the Python you write are saved in this browser. Download a
+          backup so a cleared phone does not wipe them. An older backup still restores.
         </p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <button type="button" onClick={backup} className={`${btn} bg-brand text-white hover:bg-brand-dark`}>
@@ -136,6 +206,15 @@ export function Progress() {
           </p>
         )}
       </section>
-    </Placeholder>
+    </div>
+  )
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-line bg-surface px-3 py-3">
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</p>
+      <p className="mt-1 text-lg font-semibold leading-tight">{value}</p>
+    </div>
   )
 }

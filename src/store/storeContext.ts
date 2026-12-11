@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { ThemePreference, AppState } from './storage'
+import type { ResourceMark, ThemePreference, AppState } from './storage'
 
 export interface StoreValue {
   state: AppState
@@ -9,6 +9,11 @@ export interface StoreValue {
   setPendingQuestion: (question: string) => void
   setTheme: (theme: ThemePreference) => void
   setCodeSession: (id: string, code: string) => void
+  setVideoNote: (id: string, text: string) => void
+  setVideoCode: (id: string, code: string) => void
+  setResourceMark: (id: string, mark: ResourceMark | null) => void
+  setReviseLesson: (id: string, revise: boolean) => void
+  recordLessonVisit: (id: string) => void
   replaceState: (next: AppState) => void
   resetAll: () => void
 }

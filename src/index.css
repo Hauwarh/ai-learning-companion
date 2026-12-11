@@ -67,6 +67,19 @@ body {
   outline-color: var(--color-brand-ink);
 }
 
+/* Built-in names. Same class in lesson samples and the Code tab, so the colours match. */
+.lesson-code .py-builtin,
+.cm-editor .py-builtin,
+.cm-editor .py-builtin span {
+  color: #0f766e;
+}
+
+.dark .lesson-code .py-builtin,
+.dark .cm-editor .py-builtin,
+.dark .cm-editor .py-builtin span {
+  color: #d19a66;
+}
+
 /* A few pieces, transform only, removed from the page after they finish. */
 .confetti-piece {
   position: fixed;

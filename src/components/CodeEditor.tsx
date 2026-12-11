@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
-import { defaultHighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language'
+import { indentUnit, syntaxHighlighting } from '@codemirror/language'
 import { python } from '@codemirror/lang-python'
 import { Compartment, EditorState, type Extension } from '@codemirror/state'
 import { oneDark } from '@codemirror/theme-one-dark'
 import { EditorView, drawSelection, highlightActiveLine, keymap, lineNumbers } from '@codemirror/view'
+import { builtinHighlight, lightHighlightStyle } from '../highlight/python'
 
 export interface CodeEditorApi {
   insert: (text: string, cursorBack?: number) => void
@@ -48,9 +49,9 @@ function editorChrome(dark: boolean): Extension {
 }
 
 function highlighting(dark: boolean): Extension {
-  // oneDark includes its own highlight colours. The light theme uses the default palette.
+  // oneDark includes its own highlight colours. Light mode uses the same style as lesson samples.
   if (dark) return [oneDark, editorChrome(true)]
-  return [syntaxHighlighting(defaultHighlightStyle, { fallback: true }), editorChrome(false)]
+  return [syntaxHighlighting(lightHighlightStyle, { fallback: true }), editorChrome(false)]
 }
 
 /**
@@ -84,6 +85,7 @@ export function CodeEditor({ initialCode, dark, onChange, apiRef }: CodeEditorPr
           EditorView.lineWrapping,
           keymap.of([...defaultKeymap, ...historyKeymap]),
           python(),
+          builtinHighlight,
           themeRef.current.of(highlighting(dark)),
           EditorView.contentAttributes.of({
             'aria-label': 'Python code',

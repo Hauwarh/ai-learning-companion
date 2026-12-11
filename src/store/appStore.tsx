@@ -12,7 +12,9 @@ import {
   loadState,
   migrateState,
   withActivity,
+  withStudyDay,
   type AppState,
+  type ResourceMark,
   type ThemePreference,
 } from './storage'
 
@@ -59,7 +61,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const setLessonComplete = useCallback((id: string, complete: boolean) => {
     setState((s) => {
       const next = { ...s, completedLessons: { ...s.completedLessons, [id]: complete } }
-      return complete ? withActivity(next) : next
+      return complete ? withStudyDay(next) : next
     })
   }, [])
 
@@ -79,6 +81,61 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  const setVideoNote = useCallback((id: string, text: string) => {
+    if (!/^[a-z0-9_-]{1,64}$/.test(id)) return
+    const clipped = text.slice(0, 20_000)
+    setState((current) => {
+      const prev = current.videoNotes[id]
+      if (!clipped.trim()) {
+        if (!prev) return current
+        const videoNotes = { ...current.videoNotes }
+        delete videoNotes[id]
+        return { ...current, videoNotes }
+      }
+      if (prev?.text === clipped) return current
+      return {
+        ...current,
+        videoNotes: { ...current.videoNotes, [id]: { text: clipped, editedAt: new Date().toISOString() } },
+      }
+    })
+  }, [])
+
+  const setVideoCode = useCallback((id: string, code: string) => {
+    if (!/^[a-z0-9_-]{1,64}$/.test(id)) return
+    const clipped = code.slice(0, 80_000)
+    setState((current) => {
+      if (current.videoCode[id] === clipped) return current
+      return { ...current, videoCode: { ...current.videoCode, [id]: clipped } }
+    })
+  }, [])
+
+  const setResourceMark = useCallback((id: string, mark: ResourceMark | null) => {
+    if (!/^[a-z0-9_-]{1,64}$/.test(id)) return
+    setState((current) => {
+      if ((current.resourceMarks[id] ?? null) === mark) return current
+      const resourceMarks = { ...current.resourceMarks }
+      if (mark) resourceMarks[id] = mark
+      else delete resourceMarks[id]
+      return { ...current, resourceMarks }
+    })
+  }, [])
+
+  const setReviseLesson = useCallback((id: string, revise: boolean) => {
+    if (!/^[a-z0-9_-]{1,64}$/.test(id)) return
+    setState((current) => {
+      if (Boolean(current.reviseLessons[id]) === revise) return current
+      const reviseLessons = { ...current.reviseLessons }
+      if (revise) reviseLessons[id] = true
+      else delete reviseLessons[id]
+      return { ...current, reviseLessons }
+    })
+  }, [])
+
+  const recordLessonVisit = useCallback((id: string) => {
+    if (!/^[a-z0-9_-]{1,64}$/.test(id)) return
+    setState((current) => withStudyDay(current))
+  }, [])
+
   const replaceState = useCallback((next: AppState) => {
     const migrated = migrateState(next)
     if (migrated) setState(migrated)
@@ -95,10 +152,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setPendingQuestion,
       setTheme,
       setCodeSession,
+      setVideoNote,
+      setVideoCode,
+      setResourceMark,
+      setReviseLesson,
+      recordLessonVisit,
       replaceState,
       resetAll,
     }),
-    [state, setName, togglePlanItem, setLessonComplete, setPendingQuestion, setTheme, setCodeSession, replaceState, resetAll],
+    [
+      state,
+      setName,
+      togglePlanItem,
+      setLessonComplete,
+      setPendingQuestion,
+      setTheme,
+      setCodeSession,
+      setVideoNote,
+      setVideoCode,
+      setResourceMark,
+      setReviseLesson,
+      recordLessonVisit,
+      replaceState,
+      resetAll,
+    ],
   )
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>

@@ -41,8 +41,10 @@ screen like a normal app.
 | `src/data/exercises.ts` | Starter code and the small checks |
 | `public/pyodide-worker.js` | Where Python actually runs |
 | `src/data/curriculum.ts` | The learning path: modules, topics, lessons, resources |
+| `src/highlight/python.ts` | Shared Python colours for lessons and the Code tab |
 | `src/store/` | The saved state and localStorage logic, including migration |
-| `vite.config.ts` | Project setup, including the PWA manifest |
+| `src/pwa/updates.tsx` | Service worker registration and the update check |
+| `vite.config.ts` | Project setup, including the PWA manifest and the build version |
 
 In V0.1 the dashboard used sample percentages stored in the save file. V0.2 removed those. The
 section below is the one to read for how progress works now.
@@ -115,3 +117,41 @@ browser's own cache.
 
 The code you type is saved on the phone, one copy for each exercise plus a scratchpad. Back up my
 progress includes it.
+
+## What V0.3 adds
+
+V0.3 makes a lesson useful on a phone without filling the screen. Code samples are coloured. A YouTube link stays a still picture until you tap it. Notes and a code-along editor are tucked behind two small buttons. Resources can be searched and marked. My Progress replaces the "coming soon" box. Settings can ask whether a new version of the app is waiting.
+
+The lesson stays quiet on purpose. Under a video there is one slim row, **My notes** and **Code along**, both closed. Opening one closes the other. If you already wrote a note, one short line of it shows while the box is closed. The flag beside a lesson title means "Revise this". It is an icon, not a second heading.
+
+### Syntax highlighting
+
+A code sample used to be one colour, like a photograph of text. Highlighting paints each kind of word a different colour so your eye can find `def`, a string, or a comment without reading every character.
+
+The parser that does this is Lezer, the same one CodeMirror uses in the Code tab. It does not run the Python. It only chops the text into tokens: keyword, function call, string, number, comment, and so on. A highlight style then assigns a colour to each token. Lesson samples and the editor share that style, so light mode and dark mode match. Built-in names such as `len` and `print` get one extra colour, because the grammar otherwise treats them like any other call.
+
+The buttons on a sample are icons. One copies the text. One puts that snippet into the scratchpad and opens Code. They have names for a screen reader (`Copy code`, `Open in code session`) even though the screen only shows the icon.
+
+### Iframes and embeds
+
+An iframe is a small browser window inside the page. A YouTube embed is an iframe whose address is the video player.
+
+Loading that iframe downloads the player straight away. On a phone, and on a network that is slow or metered, that is a waste if you only wanted to read the lesson. V0.3 shows YouTube's thumbnail and a play button. The iframe is created only after a tap, and its address is `youtube-nocookie.com`, which does not set the usual YouTube cookie until the player runs. Under the picture there is always **Open on YouTube**. If the player cannot load, or embedding is turned off, that link is the way out. The lesson text does not depend on YouTube, so it still works offline.
+
+Every YouTube link already in the curriculum was checked with YouTube's oEmbed endpoint while this version was built. oEmbed is a small public page that says "this URL really is a video" and returns its title. All 36 links answered. No new video ids were invented. A lesson link that is not YouTube, such as a Google course page, stays an ordinary link.
+
+Notes under a video are plain text. They save themselves on this phone, with a word count and the time of the last edit. The code-along panel is the same editor and the same on-phone Python as the Code tab, stored separately for that video. Running it does not reload the video, because the player and the editor are separate pieces of the page. There is no written summary of the video. The notes panel says, in so many words, that an AI summary arrives with the tutor in V0.4.
+
+### Service worker updates
+
+A service worker is a script the browser keeps after the first visit. It is what lets the app open when the network is poor, because it can serve the files it already stored.
+
+`registerType: 'autoUpdate'` tells the new service worker to install and take over as soon as it exists. Left alone, the page would then reload under your thumb. The app registers the worker itself and listens for that moment. If a new version has taken over, a toast says **New version ready – tap to reload**. Settings has **Check for updates**, which asks the browser to look again. If nothing new is waiting, it says **You're up to date**. If the phone is offline, or the request fails, it says it could not check and suggests a VPN or a connection. That matters because some networks block sites until a VPN is on. The version line is V0.3 plus the date and the short git id, both filled in when the app is built, not typed by hand into the page.
+
+### localStorage migration
+
+The save file is still one JSON object in localStorage. It has a `version` number so the app can tell old files and new files apart.
+
+Version 4 adds fields the earlier saves did not have: video notes, code-along text, whether a resource is Saved or Done, lessons flagged for revision, and the list of dates a lesson was opened or completed. `migrateState` in `src/store/storage.ts` reads versions 1, 2, 3, and 4. Your name, completed lessons, streak, theme, and code sessions stay. The new fields start empty when an old file has never heard of them. Version 1's sample percentages are still dropped. A backup from V0.1 or V0.2 restores. Nothing is wiped just because the shape grew.
+
+Percentages on My Progress are still counted from lesson ids when the screen draws. The new dates are only the days you opened or finished a lesson. The streak is still "today or yesterday", not a second copy of that list.

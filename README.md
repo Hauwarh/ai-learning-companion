@@ -1,12 +1,20 @@
-# AI Learning Companion (V0.2)
+# AI Learning Companion (V0.3)
 
 A personal, phone-friendly web app for learning AI and machine learning, one day at a time.
-V0.2 is the learning roadmap: real lessons for the first four modules, progress counted from
-the lessons you finish, and a dark mode that follows your phone until you choose otherwise.
-The Code screen runs Python on the phone itself. There is no backend. The AI tutor keeps your
-question and does not answer yet (that is V0.4).
+V0.3 colours lesson code, plays a YouTube link only after you tap it, and replaces the
+progress placeholder with real counts. The Code screen still runs Python on the phone.
+There is no backend. The AI tutor keeps your question and does not answer yet (that is V0.4).
 
 If you are learning how this was built, start with [LEARNING_NOTES.md](LEARNING_NOTES.md).
+
+## What's in V0.3
+
+- **Coloured Python** in lessons, using the same highlighter as the Code tab, with icon buttons to copy a sample or open it in the scratchpad.
+- **YouTube inside the lesson**: a thumbnail until you tap, then a player from youtube-nocookie.com, plus an Open on YouTube link if the embed cannot load.
+- **My notes** and **Code along** under each video, closed until you open one. Notes and code-along text are in the backup file.
+- **Resources**: search, and filters for module, category (video, article, docs, course, book, repo, Kaggle), and difficulty. Each link can be Saved or Done.
+- **My Progress**: lessons, topics, bars, days studied, streak, resources done, notes, and lessons flagged Revise this. Assessment scores wait for V0.6.
+- **Settings**: version V0.3 with the build date and short git id, and Check for updates. A toast appears when a new version is ready.
 
 ## What's in V0.2
 

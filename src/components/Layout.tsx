@@ -23,7 +23,10 @@ export function Layout() {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link to="/" className="flex min-w-0 items-center gap-2.5">
             <img src={import.meta.env.BASE_URL + "pwa-192x192.png"} alt="" className="h-8 w-8 shrink-0 rounded-lg" />
-            <span className="truncate text-[17px] font-semibold tracking-tight">AI Learning Companion</span>
+            <span className="shrink-0 text-[15px] font-semibold tracking-tight min-[420px]:hidden">Learn Companion</span>
+            <span className="hidden min-w-0 truncate text-[17px] font-semibold tracking-tight min-[420px]:inline">
+              AI Learning Companion
+            </span>
           </Link>
           <div className="flex items-center gap-1">
             <button

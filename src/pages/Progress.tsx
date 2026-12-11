@@ -101,8 +101,8 @@ export function Progress() {
           Backup &amp; restore
         </h2>
         <p className="mt-2 text-[15px] text-muted">
-          Your progress is saved in this browser on this device. If you clear your browser data it would be lost, so
-          download a backup now and then. You can restore it here later.
+          Your progress and the Python you write in the code session are saved in this browser on this device. If you
+          clear your browser data they would be lost, so download a backup now and then. You can restore it here later.
         </p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <button type="button" onClick={backup} className={`${btn} bg-brand text-white hover:bg-brand-dark`}>

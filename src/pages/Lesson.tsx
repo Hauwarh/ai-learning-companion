@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { useStore } from '../store/storeContext'
 import { lessonById, moduleTitle, neighbors, topicTitle } from '../data/curriculum'
+import { exerciseByLessonId } from '../data/exercises'
 import { LessonProse } from '../components/LessonProse'
 import { ResourceCard } from '../components/ResourceCard'
 import { CheckIcon } from '../components/icons'
@@ -25,6 +26,7 @@ export function Lesson() {
   const { module, topic, lesson } = found
   const { prev, next } = neighbors(lesson.id)
   const done = Boolean(state.completedLessons[lesson.id])
+  const exercise = exerciseByLessonId(lesson.id)
   const topicPrereqs = topic.prerequisiteIds.map((topicId) => topicTitle(topicId))
   const modulePrereqs = module.prerequisiteIds.map((moduleId) => moduleTitle(moduleId))
 
@@ -72,6 +74,14 @@ export function Lesson() {
           Explanation
         </h2>
         <LessonProse source={lesson.explanation} />
+        {exercise && (
+          <Link
+            to={`/code/${lesson.id}`}
+            className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-xl bg-brand px-5 text-[15px] font-semibold text-white hover:bg-brand-dark sm:w-auto"
+          >
+            Try it in the code session
+          </Link>
+        )}
       </section>
 
       <section aria-labelledby="resources" className="space-y-3">

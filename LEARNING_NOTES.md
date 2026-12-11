@@ -37,6 +37,9 @@ screen like a normal app.
 | `src/components/Layout.tsx` | Header, desktop sidebar, phone tab bar |
 | `src/pages/Dashboard.tsx` | The dashboard sections from your wireframe |
 | `src/pages/Progress.tsx` | Backup and restore buttons |
+| `src/pages/CodeSession.tsx` | The phone editor, Run, and the exercise task |
+| `src/data/exercises.ts` | Starter code and the small checks |
+| `public/pyodide-worker.js` | Where Python actually runs |
 | `src/data/curriculum.ts` | The learning path: modules, topics, lessons, resources |
 | `src/store/` | The saved state and localStorage logic, including migration |
 | `vite.config.ts` | Project setup, including the PWA manifest |
@@ -80,3 +83,35 @@ saved with everything else. The AI tutor box only keeps your question for now. A
 
 Try this: mark a lesson complete, go back to the dashboard, and watch that module's bar move. Then
 reload. The bar is still there, because the lesson id was written to localStorage.
+
+## Why Python runs on the phone
+
+The Code screen does not send your program to a computer somewhere else. The phone runs it. The
+code you type stays on the device, and a slow connection is not sitting in the middle of every Run.
+
+**WebAssembly.** A browser usually runs JavaScript. WebAssembly, often called Wasm, is another kind
+of program a browser can run. It is a compact format made to be fast. People compile other
+languages into it. You do not write WebAssembly. You write Python, and the browser runs the
+compiled engine.
+
+**Pyodide.** Pyodide is ordinary Python, the same kind of interpreter you would install on a
+laptop, compiled to WebAssembly. Opening Code downloads it from a public file host (a CDN). The
+files are large, so the app waits until you open Code and shows a loading message, instead of
+making every lesson page heavy. The browser keeps the files after the first download, which makes
+the next visit quicker. NumPy, pandas, scikit-learn, and Matplotlib are not all loaded at the
+start. If your program imports one of them, Pyodide fetches that package then. A chart is turned
+into a picture and shown under your printed text.
+
+**Web Workers.** A page normally does its work on one thread. A Python loop would then freeze the
+buttons, including Stop. A web worker is a background thread. The editor stays on the main thread,
+so the page still answers your taps. Python runs on the worker, and the worker sends back printed
+text, error tracebacks, and chart pictures. Stop closes a stuck worker and starts a fresh one. A
+15 second limit does the same thing if a loop never ends and you do not press Stop.
+
+The service worker still saves the lessons and the rest of the app for offline use. It does not
+save the Pyodide files. They are too big, and only Code needs them. The roadmap opens with no
+connection. Running a library you have not used yet needs the network until that library is in the
+browser's own cache.
+
+The code you type is saved on the phone, one copy for each exercise plus a scratchpad. Back up my
+progress includes it.

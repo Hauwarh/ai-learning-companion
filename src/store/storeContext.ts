@@ -8,6 +8,7 @@ export interface StoreValue {
   setLessonComplete: (id: string, complete: boolean) => void
   setPendingQuestion: (question: string) => void
   setTheme: (theme: ThemePreference) => void
+  setCodeSession: (id: string, code: string) => void
   replaceState: (next: AppState) => void
   resetAll: () => void
 }

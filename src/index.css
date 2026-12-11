@@ -35,6 +35,18 @@
   --color-accent-soft: #3a2e1a;
 }
 
+:root {
+  --app-header: 3.5rem;
+  /* Matches the phone tab bar: the 4rem row, a little border, and the home-indicator inset. */
+  --app-tab: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+  :root {
+    --app-tab: 0px;
+  }
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }

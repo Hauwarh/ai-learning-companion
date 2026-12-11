@@ -3,7 +3,8 @@
 A personal, phone-friendly web app for learning AI and machine learning, one day at a time.
 V0.2 is the learning roadmap: real lessons for the first four modules, progress counted from
 the lessons you finish, and a dark mode that follows your phone until you choose otherwise.
-There is no backend. The AI tutor keeps your question and does not answer yet (that is V0.4).
+The Code screen runs Python on the phone itself. There is no backend. The AI tutor keeps your
+question and does not answer yet (that is V0.4).
 
 If you are learning how this was built, start with [LEARNING_NOTES.md](LEARNING_NOTES.md).
 
@@ -28,6 +29,27 @@ If you are learning how this was built, start with [LEARNING_NOTES.md](LEARNING_
 
 A small celebration plays when you tick the last item in today's plan.
 
+## Python on this phone
+
+**Code** is an editor and a Run button. Python runs in the browser with [Pyodide](https://pyodide.org/)
+(Python compiled to WebAssembly). Nothing is sent to a server.
+
+- The editor is sized for a phone: line numbers, a readable font, and a row of keys for symbols that
+  are awkward to type (`Tab`, `:`, brackets, quotes, `=`, `#`). Run sits above the bottom bar.
+- Python runs in a background thread, so a long loop does not freeze the page. Stop halts it, and a
+  run that lasts more than 15 seconds is halted on its own.
+- Pyodide is downloaded only when you open Code, from the public jsDelivr CDN. NumPy, pandas,
+  scikit-learn, and Matplotlib are downloaded when your program imports them. Charts show up under
+  the output.
+- Lessons with a coding exercise have **Try it in the code session**. That opens the editor with a
+  starter for that lesson. Your code is saved per exercise, plus a scratchpad, and it is included
+  in Back up my progress.
+- On a phone the bottom bar is Home, Roadmap, Code, Resources, and Progress. The AI Tutor is not on
+  that bar (it does not answer yet, and six tabs do not fit). The desktop sidebar still has it, and
+  the dashboard question box still opens it.
+- The rest of the app works offline. The Pyodide files are not stored by the service worker, because
+  they are large and only Code needs them.
+
 ## Run it on a computer
 
 You need [Node.js](https://nodejs.org) 20 or newer.
@@ -50,7 +72,8 @@ npm run lint     # check the code for common mistakes
 
 ## Tech
 
-React, Vite, TypeScript, Tailwind CSS, React Router and vite-plugin-pwa.
+React, Vite, TypeScript, Tailwind CSS, React Router, CodeMirror, and vite-plugin-pwa.
+Python in the Code screen is Pyodide, loaded from a CDN when that screen opens, inside a web worker.
 All data is stored in the browser with localStorage. Lesson text and links live in `src/data/`.
 
 ## Project layout
@@ -60,10 +83,11 @@ src/
   data/curriculum.ts       the path, and lookups (next lesson, progress, resources)
   data/modules/            lessons for modules 1–4
   store/                   saved state, and migration from the V0.1 save shape
-  components/              layout, navigation, welcome, progress bar, lesson text, icons
-  pages/                   Dashboard, Roadmap, Lesson, Resources, AI Tutor, My Progress
+  components/              layout, navigation, welcome, progress bar, lesson text, code editor, icons
+  pages/                   Dashboard, Roadmap, Lesson, Code, Resources, AI Tutor, My Progress
+  py/                      the hook that talks to the Python worker
   App.tsx                  routes (which URL shows which page)
-public/                    app icons
+public/                    app icons, and pyodide-worker.js (loads Python from the CDN)
 ```
 
 ## The first four modules

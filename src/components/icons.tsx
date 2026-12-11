@@ -132,3 +132,11 @@ export const StreakIcon = (p: IconProps) => (
     <path d="M12 3s4 3.5 4 7.5A4 4 0 1 1 8 11c.6-1.6 2-2.6 2-2.6S11 7 12 3z" />
   </svg>
 )
+
+export const CodeIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="m8 8-4 4 4 4" />
+    <path d="m16 8 4 4-4 4" />
+    <path d="m13 6-2 12" />
+  </svg>
+)

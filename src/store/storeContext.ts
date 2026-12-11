@@ -1,10 +1,13 @@
 import { createContext, useContext } from 'react'
-import type { AppState } from './storage'
+import type { ThemePreference, AppState } from './storage'
 
 export interface StoreValue {
   state: AppState
   setName: (name: string) => void
   togglePlanItem: (id: string) => void
+  setLessonComplete: (id: string, complete: boolean) => void
+  setPendingQuestion: (question: string) => void
+  setTheme: (theme: ThemePreference) => void
   replaceState: (next: AppState) => void
   resetAll: () => void
 }

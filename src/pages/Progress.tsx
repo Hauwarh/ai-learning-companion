@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { Placeholder } from './Placeholder'
 import { useStore } from '../store/storeContext'
-import { isAppState, type AppState } from '../store/storage'
+import { migrateState } from '../store/storage'
 import { DownloadIcon, UploadIcon } from '../components/icons'
 
 export function Progress() {
@@ -31,8 +31,9 @@ export function Progress() {
     if (!file) return
     try {
       const parsed: unknown = JSON.parse(await file.text())
-      if (!isAppState(parsed)) throw new Error('bad shape')
-      replaceState(parsed as AppState)
+      const migrated = migrateState(parsed)
+      if (!migrated) throw new Error('bad shape')
+      replaceState(migrated)
       setMessage({ kind: 'ok', text: 'Progress restored from your backup.' })
     } catch {
       setMessage({ kind: 'error', text: "That file doesn't look like an AI Learning Companion backup." })
@@ -62,7 +63,7 @@ export function Progress() {
                 setDraftName(state.name)
                 setEditing(true)
               }}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-brand-dark hover:bg-brand-soft"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-brand-ink hover:bg-brand-soft"
             >
               Change name
             </button>
@@ -111,7 +112,7 @@ export function Progress() {
           <button
             type="button"
             onClick={() => fileInput.current?.click()}
-            className={`${btn} border border-brand/40 bg-surface text-brand-dark hover:bg-brand-soft`}
+            className={`${btn} border border-brand/40 bg-surface text-brand-ink hover:bg-brand-soft`}
           >
             <UploadIcon width={18} height={18} />
             Restore progress
@@ -129,7 +130,7 @@ export function Progress() {
         {message && (
           <p
             role="status"
-            className={`mt-3 text-sm ${message.kind === 'ok' ? 'text-brand-dark' : 'text-red-700'}`}
+            className={`mt-3 text-sm ${message.kind === 'ok' ? 'text-brand-ink' : 'text-red-700 dark:text-red-300'}`}
           >
             {message.text}
           </p>

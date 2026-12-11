@@ -45,7 +45,7 @@ export function Welcome() {
             className="h-12 w-full rounded-xl border border-line bg-canvas px-4 text-base outline-none focus:border-brand"
           />
           {error && (
-            <p id="name-error" role="alert" className="mt-1.5 text-sm text-red-700">
+            <p id="name-error" role="alert" className="mt-1.5 text-sm text-red-700 dark:text-red-300">
               {error}
             </p>
           )}

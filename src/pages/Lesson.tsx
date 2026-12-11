@@ -1,15 +1,29 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useStore } from '../store/storeContext'
 import { lessonById, moduleTitle, neighbors, topicTitle } from '../data/curriculum'
+import { youtubeId } from '../data/youtube'
 import { exerciseByLessonId } from '../data/exercises'
 import { LessonProse } from '../components/LessonProse'
+import { LessonVideo } from '../components/LessonVideo'
 import { ResourceCard } from '../components/ResourceCard'
-import { CheckIcon } from '../components/icons'
+import { CheckIcon, FlagIcon } from '../components/icons'
 
 export function Lesson() {
   const { id } = useParams()
   const found = id ? lessonById(id) : undefined
-  const { state, setLessonComplete } = useStore()
+  const { state, setLessonComplete, setReviseLesson, recordLessonVisit } = useStore()
+  const lessonId = found?.lesson.id
+  const [panel, setPanel] = useState<{ id: string; which: 'notes' | 'code' } | null>(null)
+  const [panelLesson, setPanelLesson] = useState(lessonId)
+  if (panelLesson !== lessonId) {
+    setPanelLesson(lessonId)
+    setPanel(null)
+  }
+
+  useEffect(() => {
+    if (lessonId) recordLessonVisit(lessonId)
+  }, [lessonId, recordLessonVisit])
 
   if (!found) {
     return (
@@ -26,9 +40,14 @@ export function Lesson() {
   const { module, topic, lesson } = found
   const { prev, next } = neighbors(lesson.id)
   const done = Boolean(state.completedLessons[lesson.id])
+  const revise = Boolean(state.reviseLessons[lesson.id])
   const exercise = exerciseByLessonId(lesson.id)
   const topicPrereqs = topic.prerequisiteIds.map((topicId) => topicTitle(topicId))
   const modulePrereqs = module.prerequisiteIds.map((moduleId) => moduleTitle(moduleId))
+
+  function togglePanel(resourceId: string, which: 'notes' | 'code') {
+    setPanel((current) => (current?.id === resourceId && current.which === which ? null : { id: resourceId, which }))
+  }
 
   return (
     <article className="mx-auto max-w-3xl space-y-6">
@@ -39,7 +58,23 @@ export function Lesson() {
           </Link>
           <span> · {topic.title}</span>
         </p>
-        <h1 className="mt-2 text-[26px] font-semibold leading-tight tracking-tight sm:text-3xl">{lesson.title}</h1>
+        <div className="mt-2 flex items-start gap-2">
+          <h1 className="min-w-0 flex-1 text-[26px] font-semibold leading-tight tracking-tight sm:text-3xl">
+            {lesson.title}
+          </h1>
+          <button
+            type="button"
+            aria-pressed={revise}
+            aria-label="Revise this"
+            title="Revise this"
+            onClick={() => setReviseLesson(lesson.id, !revise)}
+            className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full ${
+              revise ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-canvas'
+            }`}
+          >
+            <FlagIcon width={18} height={18} filled={revise} />
+          </button>
+        </div>
         <p className="mt-2 text-[15px] text-muted">
           About {lesson.minutes} min for this page. Linked courses can be longer.
         </p>
@@ -88,9 +123,18 @@ export function Lesson() {
         <h2 id="resources" className="text-xs font-semibold uppercase tracking-wider text-muted">
           Resources
         </h2>
-        {lesson.resources.map((resource) => (
-          <ResourceCard key={resource.id} resource={resource} />
-        ))}
+        {lesson.resources.map((resource) =>
+          youtubeId(resource.url) ? (
+            <LessonVideo
+              key={resource.id}
+              resource={resource}
+              panel={panel?.id === resource.id ? panel.which : null}
+              onToggle={(which) => togglePanel(resource.id, which)}
+            />
+          ) : (
+            <ResourceCard key={resource.id} resource={resource} />
+          ),
+        )}
       </section>
 
       <button

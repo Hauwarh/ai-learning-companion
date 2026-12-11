@@ -1,7 +1,16 @@
+import { execFileSync } from 'node:child_process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+function shortSha(): string {
+  try {
+    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim()
+  } catch {
+    return 'dev'
+  }
+}
 
 // The app is hosted on GitHub Pages under a subpath:
 // https://hauwarh.github.io/ai-learning-companion/
@@ -10,6 +19,11 @@ const base = '/ai-learning-companion/'
 // https://vite.dev/config/
 export default defineConfig({
   base,
+  define: {
+    __APP_VERSION__: JSON.stringify('V0.3'),
+    __APP_BUILD_SHA__: JSON.stringify(shortSha()),
+    __APP_BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -17,6 +31,9 @@ export default defineConfig({
     // that caches the built files so the app can open even with a poor connection.
     VitePWA({
       registerType: 'autoUpdate',
+      // The app calls useRegisterSW itself, so a new worker can show
+      // "tap to reload" instead of refreshing the page with no warning.
+      injectRegister: null,
       includeAssets: ['favicon-64.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'AI Learning Companion',

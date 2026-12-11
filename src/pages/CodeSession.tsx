@@ -1,38 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CodeEditor, type CodeEditorApi } from '../components/CodeEditor'
+import { SymbolKeys } from '../components/SymbolKeys'
 import { exerciseByLessonId, exercises, SCRATCH_ID, SCRATCH_STARTER } from '../data/exercises'
 import { lessonById } from '../data/curriculum'
+import { useDark } from '../hooks/useDark'
 import { usePythonSession, type PythonPhase } from '../py/usePythonSession'
 import { useStore } from '../store/storeContext'
-import type { ThemePreference } from '../store/storage'
-
-const SYMBOLS: { label: string; text: string; cursorBack?: number; aria: string }[] = [
-  { label: 'Tab', text: '    ', aria: 'Insert indent' },
-  { label: ':', text: ':', aria: 'Insert colon' },
-  { label: '( )', text: '()', cursorBack: 1, aria: 'Insert parentheses' },
-  { label: '[ ]', text: '[]', cursorBack: 1, aria: 'Insert brackets' },
-  { label: '{ }', text: '{}', cursorBack: 1, aria: 'Insert braces' },
-  { label: '"', text: '"', aria: 'Insert double quote' },
-  { label: "'", text: "'", aria: 'Insert quote' },
-  { label: '=', text: '=', aria: 'Insert equals' },
-  { label: '#', text: '#', aria: 'Insert comment mark' },
-]
-
-function useDark(theme: ThemePreference): boolean {
-  const [systemDark, setSystemDark] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches,
-  )
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => setSystemDark(mq.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-  if (theme === 'dark') return true
-  if (theme === 'light') return false
-  return systemDark
-}
 
 function runLabel(phase: PythonPhase, running: boolean): string {
   if (running) return 'Stop'
@@ -263,20 +237,7 @@ export function CodeSession() {
       </section>
 
       <div className="shrink-0">
-        <div className="flex flex-wrap gap-1.5 pb-1" role="toolbar" aria-label="Symbol keys">
-          {SYMBOLS.map((key) => (
-            <button
-              key={key.label}
-              type="button"
-              aria-label={key.aria}
-              onPointerDown={(event) => event.preventDefault()}
-              onClick={() => editorApi.current?.insert(key.text, key.cursorBack ?? 0)}
-              className="h-11 min-w-11 rounded-lg border border-line bg-canvas px-2.5 font-mono text-base text-ink"
-            >
-              {key.label}
-            </button>
-          ))}
-        </div>
+        <SymbolKeys onInsert={(text, cursorBack) => editorApi.current?.insert(text, cursorBack ?? 0)} />
         <p className="min-h-5 truncate text-center text-sm text-muted" role="status">
           {python.statusText}
           {running && python.statusText === 'Running…' ? ' · stops after 15 seconds' : ''}

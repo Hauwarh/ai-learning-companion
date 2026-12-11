@@ -35,7 +35,7 @@ export interface Lesson {
   objectives: string[]
   /**
    * Plain paragraphs, blank-line separated.
-   * A fenced ```python block becomes a code sample.
+   * A fenced ```python block becomes a coloured code sample.
    * A paragraph whose lines all start with "- " becomes a bullet list.
    */
   explanation: string

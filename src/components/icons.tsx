@@ -140,3 +140,32 @@ export const CodeIcon = (p: IconProps) => (
     <path d="m13 6-2 12" />
   </svg>
 )
+
+export const CopyIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <rect x="8" y="8" width="12" height="12" rx="2" />
+    <path d="M6 16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+  </svg>
+)
+
+export const PlayIcon = (p: IconProps) => (
+  <svg {...base(p)} fill="currentColor" stroke="none">
+    <path d="M8 5.5v13l11-6.5-11-6.5z" />
+  </svg>
+)
+
+export function FlagIcon({ filled, ...p }: IconProps & { filled?: boolean }) {
+  return (
+    <svg {...base(p)}>
+      <path d="M6 21V4" />
+      <path d="M6 4h9.5L13 8l2.5 4H6" fill={filled ? 'currentColor' : 'none'} />
+    </svg>
+  )
+}
+
+export const SettingsIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="3" />
+    <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" />
+  </svg>
+)

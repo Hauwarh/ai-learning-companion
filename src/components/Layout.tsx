@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
 import { NavLink, Outlet, Link } from 'react-router-dom'
 import { navItems, phoneNavItems } from './nav'
-import { MoonIcon, ProfileIcon, SearchIcon, SunIcon } from './icons'
+import { MoonIcon, ProfileIcon, SearchIcon, SettingsIcon, SunIcon } from './icons'
+import { useDark } from '../hooks/useDark'
 import { useStore } from '../store/storeContext'
 
 function navClass({ isActive }: { isActive: boolean }) {
@@ -11,24 +11,9 @@ function navClass({ isActive }: { isActive: boolean }) {
   ].join(' ')
 }
 
-function useResolvedDark(theme: 'system' | 'light' | 'dark'): boolean {
-  const [systemDark, setSystemDark] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches,
-  )
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => setSystemDark(mq.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-  if (theme === 'dark') return true
-  if (theme === 'light') return false
-  return systemDark
-}
-
 export function Layout() {
   const { state, setTheme } = useStore()
-  const dark = useResolvedDark(state.theme)
+  const dark = useDark(state.theme)
   const initial = state.name.trim().charAt(0).toUpperCase() || '?'
 
   return (
@@ -51,6 +36,14 @@ export function Layout() {
             >
               {dark ? <SunIcon /> : <MoonIcon />}
             </button>
+            <Link
+              to="/settings"
+              aria-label="Settings"
+              title="Settings"
+              className="grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-canvas hover:text-ink"
+            >
+              <SettingsIcon />
+            </Link>
             <button
               type="button"
               aria-label="Search (coming soon)"
@@ -87,7 +80,9 @@ export function Layout() {
               ))}
             </ul>
           </nav>
-          <p className="mt-8 px-3 text-xs text-muted">Version 0.2</p>
+          <Link to="/settings" className="mt-8 block px-3 text-xs text-muted">
+            {__APP_VERSION__}
+          </Link>
         </aside>
 
         {/* Page content. Bottom padding leaves room for the phone tab bar. */}

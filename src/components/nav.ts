@@ -1,5 +1,5 @@
 import type { ComponentType, SVGProps } from 'react'
-import { CodeIcon, HomeIcon, ProgressIcon, ResourcesIcon, RoadmapIcon, TutorIcon } from './icons'
+import { CodeIcon, HomeIcon, ProgressIcon, ResourcesIcon, RoadmapIcon, SettingsIcon, TutorIcon } from './icons'
 
 export interface NavItem {
   to: string
@@ -18,6 +18,7 @@ export const navItems: NavItem[] = [
   { to: '/tutor', label: 'AI Tutor', shortLabel: 'Tutor', icon: TutorIcon, phoneTab: false },
   { to: '/resources', label: 'Resources', shortLabel: 'Resources', icon: ResourcesIcon, phoneTab: true },
   { to: '/progress', label: 'My Progress', shortLabel: 'Progress', icon: ProgressIcon, phoneTab: true },
+  { to: '/settings', label: 'Settings', shortLabel: 'Settings', icon: SettingsIcon, phoneTab: false },
 ]
 
 export const phoneNavItems = navItems.filter((item) => item.phoneTab)

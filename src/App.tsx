@@ -10,7 +10,9 @@ import { Placeholder } from './pages/Placeholder'
 import { Progress } from './pages/Progress'
 import { Resources } from './pages/Resources'
 import { Roadmap } from './pages/Roadmap'
+import { Settings } from './pages/Settings'
 import { Tutor } from './pages/Tutor'
+import { PwaProvider, UpdateToast } from './pwa/updates'
 
 const CodeSession = lazy(() => import('./pages/CodeSession').then((module) => ({ default: module.CodeSession })))
 
@@ -43,6 +45,7 @@ function AppRoutes() {
           <Route path="tutor" element={<Tutor />} />
           <Route path="resources" element={<Resources />} />
           <Route path="progress" element={<Progress />} />
+          <Route path="settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
@@ -53,7 +56,10 @@ function AppRoutes() {
 export default function App() {
   return (
     <StoreProvider>
-      <AppRoutes />
+      <PwaProvider>
+        <AppRoutes />
+        <UpdateToast />
+      </PwaProvider>
     </StoreProvider>
   )
 }

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { StoreProvider } from './store/appStore'
 import { useStore } from './store/storeContext'
@@ -10,6 +11,16 @@ import { Progress } from './pages/Progress'
 import { Resources } from './pages/Resources'
 import { Roadmap } from './pages/Roadmap'
 import { Tutor } from './pages/Tutor'
+
+const CodeSession = lazy(() => import('./pages/CodeSession').then((module) => ({ default: module.CodeSession })))
+
+function CodeRoute() {
+  return (
+    <Suspense fallback={<p className="text-base text-muted">Opening the code session…</p>}>
+      <CodeSession />
+    </Suspense>
+  )
+}
 
 function NotFound() {
   return <Placeholder title="Page not found" version="a later version" description="That page doesn't exist." />
@@ -28,6 +39,7 @@ function AppRoutes() {
           <Route index element={<Dashboard />} />
           <Route path="roadmap" element={<Roadmap />} />
           <Route path="lesson/:id" element={<Lesson />} />
+          <Route path="code/:exerciseId?" element={<CodeRoute />} />
           <Route path="tutor" element={<Tutor />} />
           <Route path="resources" element={<Resources />} />
           <Route path="progress" element={<Progress />} />

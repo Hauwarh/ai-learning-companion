@@ -4,6 +4,7 @@
  * Version 1 stored a name, ticked plan items, and sample module percentages.
  * Version 2 stores which lessons are complete. Percentages are counted from
  * those ids when the screen draws, so they are not saved.
+ * Version 3 also stores the code session: one string per exercise, plus "scratch".
  * Old saves are still read: see migrateState.
  */
 export const STORAGE_KEY = 'ai-learning-companion:v1'
@@ -12,7 +13,7 @@ export type ThemePreference = 'system' | 'light' | 'dark'
 
 export interface AppState {
   /** Bumped when the saved shape changes. */
-  version: 2
+  version: 3
   name: string
   /** Plan item id -> done? Ids look like "py-refresh:read". */
   planDone: Record<string, boolean>
@@ -25,10 +26,12 @@ export interface AppState {
   theme: ThemePreference
   /** A question typed for the tutor. V0.4 will answer it. */
   pendingQuestion: string
+  /** Exercise id, or "scratch", to the code in the editor. */
+  codeSessions: Record<string, string>
 }
 
 export const defaultState: AppState = {
-  version: 2,
+  version: 3,
   name: '',
   planDone: {},
   completedLessons: {},
@@ -36,6 +39,7 @@ export const defaultState: AppState = {
   streak: 0,
   theme: 'system',
   pendingQuestion: '',
+  codeSessions: {},
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -51,6 +55,19 @@ function boolMap(value: unknown): Record<string, boolean> {
   return out
 }
 
+/** Editor text. Keys are exercise ids. Values are capped so a backup stays a small file. */
+function codeMap(value: unknown): Record<string, string> {
+  if (!isRecord(value)) return {}
+  const out: Record<string, string> = {}
+  for (const [key, item] of Object.entries(value)) {
+    if (typeof item !== 'string') continue
+    if (!/^[a-z0-9_-]{1,64}$/.test(key)) continue
+    out[key] = item.slice(0, 80_000)
+    if (Object.keys(out).length >= 40) break
+  }
+  return out
+}
+
 /**
  * Turn saved JSON (v1 or v2) into the current shape.
  * Returns null when the data is not a save from this app.
@@ -58,7 +75,7 @@ function boolMap(value: unknown): Record<string, boolean> {
  */
 export function migrateState(value: unknown): AppState | null {
   if (!isRecord(value)) return null
-  if (value.version !== 1 && value.version !== 2) return null
+  if (value.version !== 1 && value.version !== 2 && value.version !== 3) return null
   if (typeof value.name !== 'string') return null
   if (!isRecord(value.planDone)) return null
   // v1 always stored moduleProgress. Reject files that are missing it so a
@@ -73,7 +90,7 @@ export function migrateState(value: unknown): AppState | null {
     typeof value.lastActiveDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastActiveDate) ? value.lastActiveDate : ''
 
   return {
-    version: 2,
+    version: 3,
     name: value.name,
     planDone: boolMap(value.planDone),
     completedLessons: boolMap(value.completedLessons),
@@ -81,6 +98,7 @@ export function migrateState(value: unknown): AppState | null {
     streak,
     theme: safeTheme,
     pendingQuestion: typeof value.pendingQuestion === 'string' ? value.pendingQuestion.slice(0, 500) : '',
+    codeSessions: codeMap(value.codeSessions),
   }
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, Link } from 'react-router-dom'
-import { navItems } from './nav'
+import { navItems, phoneNavItems } from './nav'
 import { MoonIcon, ProfileIcon, SearchIcon, SunIcon } from './icons'
 import { useStore } from '../store/storeContext'
 
@@ -91,7 +91,11 @@ export function Layout() {
         </aside>
 
         {/* Page content. Bottom padding leaves room for the phone tab bar. */}
-        <main className="min-w-0 flex-1 px-4 pt-5 pb-28 sm:px-6 md:pb-10">
+        {/*
+          Bottom padding clears the fixed phone tab bar, including the home-indicator
+          inset. --app-tab is 0 from the md breakpoint up, where the bar is hidden.
+        */}
+        <main className="min-w-0 flex-1 px-4 pt-5 pb-[calc(var(--app-tab)+2.5rem)] sm:px-6 md:pb-10">
           <Outlet />
         </main>
       </div>
@@ -102,7 +106,7 @@ export function Layout() {
         className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
-          {navItems.map((item) => (
+          {phoneNavItems.map((item) => (
             <li key={item.to}>
               <NavLink
                 to={item.to}

@@ -39,6 +39,10 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
         // Offline / deep links inside the app are served the app's index.html.
         navigateFallback: base + 'index.html',
+        // Pyodide is not part of this build. The code worker loads it from
+        // https://cdn.jsdelivr.net/pyodide/ at runtime. Do not add a runtime
+        // cache route for that CDN: the files are large, and lessons must
+        // keep working offline without them.
       },
     }),
   ],

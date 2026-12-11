@@ -70,6 +70,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const setTheme = useCallback((theme: ThemePreference) => setState((s) => ({ ...s, theme })), [])
 
+  const setCodeSession = useCallback((id: string, code: string) => {
+    if (!/^[a-z0-9_-]{1,64}$/.test(id)) return
+    const clipped = code.slice(0, 80_000)
+    setState((current) => {
+      if (current.codeSessions[id] === clipped) return current
+      return { ...current, codeSessions: { ...current.codeSessions, [id]: clipped } }
+    })
+  }, [])
+
   const replaceState = useCallback((next: AppState) => {
     const migrated = migrateState(next)
     if (migrated) setState(migrated)
@@ -85,10 +94,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setLessonComplete,
       setPendingQuestion,
       setTheme,
+      setCodeSession,
       replaceState,
       resetAll,
     }),
-    [state, setName, togglePlanItem, setLessonComplete, setPendingQuestion, setTheme, replaceState, resetAll],
+    [state, setName, togglePlanItem, setLessonComplete, setPendingQuestion, setTheme, setCodeSession, replaceState, resetAll],
   )
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>

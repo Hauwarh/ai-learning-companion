@@ -4,7 +4,7 @@ import { youtubeEmbed, youtubeId, youtubePoster } from '../data/youtube'
 import { notePreview, wordCount } from '../store/storage'
 import { useStore } from '../store/storeContext'
 import { CodeAlong } from './CodeAlong'
-import { PlayIcon } from './icons'
+import { CodeIcon, PenIcon, PlayIcon } from './icons'
 
 type Panel = 'notes' | 'code'
 
@@ -22,7 +22,7 @@ function VideoPlayer({ videoId, title }: { videoId: string; title: string }) {
   const [posterOk, setPosterOk] = useState(true)
 
   return (
-    <div className="relative aspect-video overflow-hidden rounded-xl bg-[#1d2b29]">
+    <div className="relative aspect-video overflow-hidden bg-[#1E2A52]">
       {mode === 'poster' && (
         <button type="button" onClick={() => setMode('player')} aria-label={`Play ${title}`} className="absolute inset-0">
           {posterOk && (
@@ -34,8 +34,8 @@ function VideoPlayer({ videoId, title }: { videoId: string; title: string }) {
             />
           )}
           <span className="absolute inset-0 grid place-items-center">
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-white text-[#1d2b29] shadow">
-              <PlayIcon width={22} height={22} />
+            <span className="grid h-[58px] w-[58px] place-items-center rounded-full bg-[#FFE27A] text-[#1C2033] shadow-[0_0_0_7px_rgba(255,226,122,0.22)]">
+              <PlayIcon width={24} height={24} />
             </span>
           </span>
         </button>
@@ -105,7 +105,7 @@ function NotesEditor({ resourceId }: { resourceId: string }) {
         }}
         rows={4}
         placeholder="Plain text. It saves on this phone."
-        className="w-full resize-y rounded-xl border border-line bg-surface px-3 py-2 text-base leading-relaxed outline-none focus:border-brand"
+        className="field h-auto py-2"
       />
       <p className="text-sm text-muted">
         {words} {words === 1 ? 'word' : 'words'}
@@ -136,45 +136,62 @@ export function LessonVideo({
   if (!videoId) return null
   const note = state.videoNotes[resource.id]
   const preview = note ? notePreview(note.text) : ''
-  const buttonClass = (open: boolean) =>
-    `h-9 rounded-full px-3 text-sm font-semibold ${open ? 'bg-brand text-white' : 'border border-line bg-surface text-ink'}`
+  const toolClass = (open: boolean) =>
+    `flex h-11 flex-1 items-center justify-center gap-1.5 text-[14px] font-[650] ${
+      open ? 'bg-[#FFE27A] text-[#232C6B]' : 'text-brand dark:text-brand-ink'
+    }`
 
   return (
-    <section className="space-y-2" aria-label={resource.title}>
-      <VideoPlayer videoId={videoId} title={resource.title} />
-      <h3 className="text-[16px] font-semibold leading-snug">{resource.title}</h3>
-      <p className="text-sm text-muted">
-        {resource.author}
-        {resource.duration ? ` · ${resource.duration}` : ''}
-        {` · ${difficultyLabel[resource.difficulty]}`}
-      </p>
-      <p className="text-[15px] leading-relaxed">{resource.description}</p>
-      <p>
-        <a href={resource.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-brand-ink">
-          Open on YouTube
-        </a>
-      </p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={`${resource.title} tools`}>
-        <button
-          type="button"
-          aria-expanded={panel === 'notes'}
-          onClick={() => onToggle('notes')}
-          className={buttonClass(panel === 'notes')}
-        >
+    <section className="paper overflow-hidden" aria-label={resource.title}>
+      <div className="relative">
+        <VideoPlayer videoId={videoId} title={resource.title} />
+        {resource.duration && (
+          <span className="pointer-events-none absolute top-2.5 right-2.5 rounded-md bg-[rgba(10,16,36,0.75)] px-1.5 py-0.5 text-[11.5px] font-semibold text-white">
+            {resource.duration}
+          </span>
+        )}
+      </div>
+      <div className="px-3.5 pt-3 pb-2">
+        <h3 className="text-[16px] leading-snug font-[650] text-heading">{resource.title}</h3>
+        <p className="mt-1 text-sm text-muted">
+          {resource.author}
+          {resource.duration ? ` · ${resource.duration}` : ''}
+          {` · ${difficultyLabel[resource.difficulty]}`}
+        </p>
+        <p className="mt-2 text-[15px] leading-relaxed text-ink">{resource.description}</p>
+        <p className="mt-2">
+          <a
+            href={resource.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-semibold text-brand-ink"
+          >
+            Open on YouTube
+          </a>
+        </p>
+      </div>
+      <div className="flex items-stretch border-t border-[#EEF0F5] dark:border-line" role="group" aria-label={`${resource.title} tools`}>
+        <button type="button" aria-expanded={panel === 'notes'} onClick={() => onToggle('notes')} className={toolClass(panel === 'notes')}>
+          <PenIcon width={17} height={17} />
           My notes
         </button>
-        <button
-          type="button"
-          aria-expanded={panel === 'code'}
-          onClick={() => onToggle('code')}
-          className={buttonClass(panel === 'code')}
-        >
+        <div className="my-2 w-px bg-[#EEF0F5] dark:bg-line" />
+        <button type="button" aria-expanded={panel === 'code'} onClick={() => onToggle('code')} className={toolClass(panel === 'code')}>
+          <CodeIcon width={17} height={17} />
           Code along
         </button>
       </div>
-      {panel === null && preview && <p className="truncate text-sm text-muted">{preview}</p>}
-      {panel === 'notes' && <NotesEditor resourceId={resource.id} />}
-      {panel === 'code' && <CodeAlong resourceId={resource.id} />}
+      {panel === null && preview && <p className="truncate px-3.5 py-2 text-sm text-muted">{preview}</p>}
+      {panel === 'notes' && (
+        <div className="border-t border-line px-3.5 py-3">
+          <NotesEditor resourceId={resource.id} />
+        </div>
+      )}
+      {panel === 'code' && (
+        <div className="border-t border-line px-3 py-3">
+          <CodeAlong resourceId={resource.id} />
+        </div>
+      )}
     </section>
   )
 }

@@ -7,10 +7,9 @@
  * the Python grammar tags len() like any other call.
  */
 import { pythonLanguage } from '@codemirror/lang-python'
-import { defaultHighlightStyle, HighlightStyle, syntaxTree } from '@codemirror/language'
+import { HighlightStyle, syntaxTree } from '@codemirror/language'
 import { highlightTree, tags } from '@lezer/highlight'
 import { RangeSetBuilder, type Extension } from '@codemirror/state'
-import { oneDarkHighlightStyle } from '@codemirror/theme-one-dark'
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view'
 import { StyleModule } from 'style-mod'
 
@@ -87,15 +86,27 @@ export const PYTHON_BUILTINS = new Set([
 ])
 
 /**
- * Light colours from the editor's default style, plus numbers and calls,
- * which that default style leaves as plain text.
- * Function definitions in the default style are #00f, so calls use it too.
+ * One notebook palette for lesson samples and the editor, in light and dark.
+ * The sheet behind the code stays navy, so these colours do not change with the page theme.
  */
-export const lightHighlightStyle = HighlightStyle.define([
-  ...defaultHighlightStyle.specs,
-  { tag: tags.number, color: '#164' },
-  { tag: tags.function(tags.variableName), color: '#00f' },
-  { tag: tags.function(tags.propertyName), color: '#00f' },
+export const notebookHighlightStyle = HighlightStyle.define([
+  { tag: [tags.keyword, tags.controlKeyword, tags.definitionKeyword, tags.moduleKeyword, tags.self], color: '#FFA8CF' },
+  {
+    tag: [
+      tags.function(tags.variableName),
+      tags.function(tags.propertyName),
+      tags.definition(tags.function(tags.variableName)),
+      tags.className,
+      tags.typeName,
+    ],
+    color: '#FFD866',
+  },
+  { tag: [tags.string, tags.special(tags.string), tags.regexp], color: '#9BE3A6' },
+  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: '#86CEFB' },
+  { tag: [tags.comment, tags.lineComment, tags.blockComment, tags.docComment], color: '#93A3C6', fontStyle: 'italic' },
+  { tag: [tags.operator, tags.arithmeticOperator, tags.compareOperator, tags.logicOperator], color: '#C5CEE3' },
+  { tag: [tags.punctuation, tags.bracket, tags.separator, tags.paren, tags.squareBracket, tags.brace], color: '#AEB9D3' },
+  { tag: [tags.variableName, tags.propertyName, tags.attributeName], color: '#E6EAF2' },
 ])
 
 export interface PythonSpan {
@@ -107,7 +118,7 @@ let stylesMounted = false
 
 function mountHighlightStyles() {
   if (stylesMounted || typeof document === 'undefined') return
-  const modules = [lightHighlightStyle.module, oneDarkHighlightStyle.module].filter((item) => item != null)
+  const modules = [notebookHighlightStyle.module].filter((item) => item != null)
   if (modules.length > 0) StyleModule.mount(document, modules)
   stylesMounted = true
 }
@@ -127,10 +138,10 @@ function builtinRanges(code: string): Array<[number, number]> {
   return ranges
 }
 
-/** Static colours for a lesson sample. `dark` picks the Code tab's dark or light palette. */
-export function highlightPython(code: string, dark: boolean): PythonSpan[] {
+/** Static colours for a lesson sample. The palette matches the Code tab. */
+export function highlightPython(code: string): PythonSpan[] {
   mountHighlightStyles()
-  const highlighter = dark ? oneDarkHighlightStyle : lightHighlightStyle
+  const highlighter = notebookHighlightStyle
   const tree = pythonLanguage.parser.parse(code)
   const ranges = builtinRanges(code)
   const spans: PythonSpan[] = []

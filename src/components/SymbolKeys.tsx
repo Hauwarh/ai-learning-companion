@@ -21,7 +21,7 @@ export function SymbolKeys({ onInsert }: { onInsert: (text: string, cursorBack?:
           aria-label={key.aria}
           onPointerDown={(event) => event.preventDefault()}
           onClick={() => onInsert(key.text, key.cursorBack ?? 0)}
-          className="h-11 min-w-11 shrink-0 rounded-lg border border-line bg-canvas px-2.5 font-mono text-base text-ink"
+          className="h-9 min-w-9 shrink-0 rounded-[9px] border border-[#E1E4EE] bg-surface px-2 font-mono text-[14px] text-brand shadow-[0_1px_0_#E1E4EE] dark:border-line dark:text-brand-ink dark:shadow-none"
         >
           {key.label}
         </button>

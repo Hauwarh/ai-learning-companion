@@ -5,6 +5,8 @@ import { migrateState, visibleStreak } from '../store/storage'
 import { coreModules, lessonPath, modulePercent, overallProgress, topicStudy } from '../data/curriculum'
 import { ProgressBar } from '../components/ProgressBar'
 import { DownloadIcon, UploadIcon } from '../components/icons'
+import { moduleAccent } from '../components/moduleAccent'
+import { WeekStreak } from '../components/WeekStreak'
 
 export function Progress() {
   const { state, setName, replaceState } = useStore()
@@ -56,7 +58,7 @@ export function Progress() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header>
-        <h1 className="text-[26px] font-semibold tracking-tight sm:text-3xl">My Progress</h1>
+        <h1 className="page-title">My Progress</h1>
         <p className="mt-1 text-[15px] text-muted">Counted from the lessons and resources you mark on this phone.</p>
       </header>
 
@@ -69,7 +71,9 @@ export function Progress() {
         <Stat label="Notes written" value={String(notesWritten)} />
       </section>
 
-      <section aria-labelledby="overall" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+      <WeekStreak studyDates={state.studyDates} streak={streak} />
+
+      <section aria-labelledby="overall" className="paper p-4 sm:p-5">
         <h2 id="overall" className="sr-only">
           Overall progress
         </h2>
@@ -80,13 +84,14 @@ export function Progress() {
               key={module.id}
               label={`${module.number}. ${module.shortTitle}`}
               value={modulePercent(module, state.completedLessons)}
+              barColor={moduleAccent(module.id).bar}
             />
           ))}
         </div>
       </section>
 
-      <section aria-labelledby="revise" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <h2 id="revise" className="text-xs font-semibold uppercase tracking-wider text-muted">
+      <section aria-labelledby="revise" className="paper p-4 sm:p-5">
+        <h2 id="revise" className="kicker">
           Needs revision
         </h2>
         {revision.length === 0 ? (
@@ -109,8 +114,8 @@ export function Progress() {
         )}
       </section>
 
-      <section aria-labelledby="assessments" className="rounded-2xl border border-dashed border-line bg-surface p-4 text-center sm:p-5">
-        <h2 id="assessments" className="text-xs font-semibold uppercase tracking-wider text-muted">
+      <section aria-labelledby="assessments" className="rounded-[14px] border border-dashed border-line bg-surface/80 p-4 text-center sm:p-5">
+        <h2 id="assessments" className="kicker">
           Assessment results
         </h2>
         <span className="mt-3 inline-block rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
@@ -121,8 +126,8 @@ export function Progress() {
         </p>
       </section>
 
-      <section aria-labelledby="learner" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <h2 id="learner" className="text-xs font-semibold uppercase tracking-wider text-muted">
+      <section aria-labelledby="learner" className="paper p-4 sm:p-5">
+        <h2 id="learner" className="kicker">
           Learner
         </h2>
         {!editing ? (
@@ -157,7 +162,7 @@ export function Progress() {
               id="edit-name"
               value={draftName}
               onChange={(event) => setDraftName(event.target.value)}
-              className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-canvas px-4 text-base outline-none focus:border-brand"
+              className="field h-12"
             />
             <button type="submit" className={`${btn} bg-brand text-white hover:bg-brand-dark`}>
               Save
@@ -166,8 +171,8 @@ export function Progress() {
         )}
       </section>
 
-      <section aria-labelledby="backup" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <h2 id="backup" className="text-xs font-semibold uppercase tracking-wider text-muted">
+      <section aria-labelledby="backup" className="paper p-4 sm:p-5">
+        <h2 id="backup" className="kicker">
           Backup &amp; restore
         </h2>
         <p className="mt-2 text-[15px] text-muted">
@@ -200,7 +205,7 @@ export function Progress() {
         {message && (
           <p
             role="status"
-            className={`mt-3 text-sm ${message.kind === 'ok' ? 'text-brand-ink' : 'text-red-700 dark:text-red-300'}`}
+            className={`mt-3 text-sm ${message.kind === 'ok' ? 'text-brand-ink' : 'text-danger'}`}
           >
             {message.text}
           </p>
@@ -212,7 +217,7 @@ export function Progress() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface px-3 py-3">
+    <div className="paper px-3 py-3">
       <p className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</p>
       <p className="mt-1 text-lg font-semibold leading-tight">{value}</p>
     </div>

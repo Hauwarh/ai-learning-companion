@@ -20,18 +20,16 @@ function base(props: IconProps): IconProps {
 
 export const HomeIcon = (p: IconProps) => (
   <svg {...base(p)}>
-    <path d="M3 10.5 12 3l9 7.5" />
-    <path d="M5 9.5V20h5v-6h4v6h5V9.5" />
+    <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+    <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
   </svg>
 )
 
 export const RoadmapIcon = (p: IconProps) => (
   <svg {...base(p)}>
-    <circle cx="6" cy="5" r="2" />
-    <circle cx="18" cy="12" r="2" />
-    <circle cx="6" cy="19" r="2" />
-    <path d="M6 7v10" />
-    <path d="M8 12h8" />
+    <path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" />
+    <path d="M15 5.764v15" />
+    <path d="M9 3.236v15" />
   </svg>
 )
 
@@ -44,14 +42,17 @@ export const TutorIcon = (p: IconProps) => (
 
 export const ResourcesIcon = (p: IconProps) => (
   <svg {...base(p)}>
-    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
-    <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5" />
+    <path d="m16 6 4 14" />
+    <path d="M12 6v14" />
+    <path d="M8 8v12" />
+    <path d="M4 4v16" />
   </svg>
 )
 
 export const ProgressIcon = (p: IconProps) => (
   <svg {...base(p)}>
-    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+    <path d="m19 9-5 5-4-4-3 3" />
   </svg>
 )
 
@@ -135,9 +136,68 @@ export const StreakIcon = (p: IconProps) => (
 
 export const CodeIcon = (p: IconProps) => (
   <svg {...base(p)}>
-    <path d="m8 8-4 4 4 4" />
-    <path d="m16 8 4 4-4 4" />
-    <path d="m13 6-2 12" />
+    <path d="m16 18 6-6-6-6" />
+    <path d="m8 6-6 6 6 6" />
+  </svg>
+)
+
+export const BookIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M12 5v16" />
+    <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />
+  </svg>
+)
+
+export const ArrowLeftIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="m12 19-7-7 7-7" />
+    <path d="M19 12H5" />
+  </svg>
+)
+
+export const TerminalIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M12 19h8" />
+    <path d="m4 17 6-6-6-6" />
+  </svg>
+)
+
+export const FlaskIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2" />
+  </svg>
+)
+
+export const TableIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M12 3v18" />
+    <rect width="18" height="18" x="3" y="3" rx="2" />
+    <path d="M3 9h18" />
+    <path d="M3 15h18" />
+  </svg>
+)
+
+export const BrainIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M12 18V5" />
+    <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" />
+    <path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" />
+    <path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" />
+    <path d="M18 18a4 4 0 0 0 2-7.465" />
+    <path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" />
+    <path d="M6 18a4 4 0 0 1-2-7.465" />
+    <path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" />
+  </svg>
+)
+
+export const PenIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" />
+    <path d="M2 6h4" />
+    <path d="M2 10h4" />
+    <path d="M2 14h4" />
+    <path d="M2 18h4" />
+    <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" />
   </svg>
 )
 

@@ -11,6 +11,7 @@ import {
 } from '../data/curriculum'
 import { ProgressBar } from '../components/ProgressBar'
 import { ArrowRightIcon, CheckIcon, ChevronIcon, LockIcon } from '../components/icons'
+import { moduleAccent } from '../components/moduleAccent'
 
 export function Roadmap() {
   const { state } = useStore()
@@ -25,7 +26,7 @@ export function Roadmap() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <header>
-        <h1 className="text-[26px] font-semibold tracking-tight sm:text-3xl">My Roadmap</h1>
+        <h1 className="page-title">My Roadmap</h1>
         <p className="mt-1 text-[15px] text-muted">
           Modules, then topics, then lessons. Finish them in order if you can. You can still open any lesson that is
           unlocked.
@@ -33,26 +34,26 @@ export function Roadmap() {
       </header>
 
       {next ? (
-        <section aria-labelledby="recommended" className="rounded-2xl bg-brand p-5 text-white">
-          <h2 id="recommended" className="text-xs font-semibold uppercase tracking-wider text-white/80">
+        <section aria-labelledby="recommended" className="paper border-t-[5px] border-t-[#FFE27A] p-4">
+          <h2 id="recommended" className="kicker text-gold">
             Recommended next lesson
           </h2>
-          <p className="mt-2 text-sm text-white/80">
+          <p className="mt-2 text-sm text-muted">
             Module {next.module.number} · {next.topic.title}
           </p>
-          <p className="text-lg font-semibold leading-snug">{next.lesson.title}</p>
+          <p className="text-lg font-[650] leading-snug text-heading">{next.lesson.title}</p>
           <Link
             to={`/lesson/${next.lesson.id}`}
-            className="mt-4 inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 text-[15px] font-semibold text-brand-dark hover:bg-brand-soft"
+            className="mt-4 inline-flex h-12 items-center gap-2 rounded-[10px] bg-brand px-5 text-[15px] font-[650] text-white hover:bg-brand-dark"
           >
             Start lesson
             <ArrowRightIcon width={18} height={18} />
           </Link>
         </section>
       ) : (
-        <section className="rounded-2xl bg-brand p-5 text-white">
-          <h2 className="text-lg font-semibold">Every open lesson is complete.</h2>
-          <p className="mt-1 text-sm text-white/85">The locked modules below are still to come.</p>
+        <section className="paper border-t-[5px] border-t-[#8FD99A] p-4">
+          <h2 className="text-lg font-[650] text-heading">Every open lesson is complete.</h2>
+          <p className="mt-1 text-sm text-muted">The locked modules below are still to come.</p>
         </section>
       )}
 
@@ -66,7 +67,7 @@ export function Roadmap() {
           if (coming) {
             return (
               <li key={module.id}>
-                <article className="rounded-2xl border border-line bg-canvas p-4">
+                <article className="rounded-[14px] border border-dashed border-line bg-surface/70 p-4">
                   <div className="flex items-start gap-3">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface text-muted">
                       <LockIcon />
@@ -89,14 +90,17 @@ export function Roadmap() {
 
           return (
             <li key={module.id}>
-              <article className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(16,40,36,0.04)]">
+              <article className="paper p-4">
                 <button
                   type="button"
                   aria-expanded={open}
                   onClick={() => setOpenModules((current) => ({ ...current, [module.id]: !current[module.id] }))}
                   className="flex w-full items-start gap-3 text-left"
                 >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand-ink">
+                  <span
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] text-[15px] font-[650] text-[#1C2033]"
+                    style={{ background: moduleAccent(module.id).wash }}
+                  >
                     {module.number}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -114,7 +118,11 @@ export function Roadmap() {
                   </p>
                 )}
                 <div className="mt-4">
-                  <ProgressBar label="Progress" value={modulePercent(module, state.completedLessons)} />
+                  <ProgressBar
+                    label="Progress"
+                    value={modulePercent(module, state.completedLessons)}
+                    barColor={moduleAccent(module.id).bar}
+                  />
                 </div>
 
                 {open && (
@@ -166,7 +174,7 @@ export function Roadmap() {
                                           aria-hidden="true"
                                           className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 ${
                                             done
-                                              ? 'border-brand bg-brand text-white'
+                                              ? 'border-[#1F7A3A] bg-[#DDF3DF] text-[#1B6533]'
                                               : 'border-line text-transparent'
                                           }`}
                                         >

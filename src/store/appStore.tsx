@@ -26,7 +26,7 @@ function applyTheme(theme: ThemePreference) {
   const dark = theme === 'dark' || (theme === 'system' && systemDark)
   root.classList.toggle('dark', dark)
   root.style.colorScheme = dark ? 'dark' : 'light'
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101716' : '#2f6f68')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#121622' : '#fcfcfa')
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {

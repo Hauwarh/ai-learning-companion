@@ -155,3 +155,15 @@ The save file is still one JSON object in localStorage. It has a `version` numbe
 Version 4 adds fields the earlier saves did not have: video notes, code-along text, whether a resource is Saved or Done, lessons flagged for revision, and the list of dates a lesson was opened or completed. `migrateState` in `src/store/storage.ts` reads versions 1, 2, 3, and 4. Your name, completed lessons, streak, theme, and code sessions stay. The new fields start empty when an old file has never heard of them. Version 1's sample percentages are still dropped. A backup from V0.1 or V0.2 restores. Nothing is wiped just because the shape grew.
 
 Percentages on My Progress are still counted from lesson ids when the screen draws. The new dates are only the days you opened or finished a lesson. The streak is still "today or yesterday", not a second copy of that list.
+
+## How the notebook look is applied (V0.3.1)
+
+V0.3.1 changes the paint, not the machinery. The same screens, the same routes, and the same save file are still there. What changed is the design system: one set of named colours and fonts that every screen reads, so Home, a lesson, and Settings feel like pages of the same notebook.
+
+A design token is a name for a decision. Instead of typing the navy `#232C6B` in fifty files, the app stores it once as a CSS variable called `--color-brand`. A CSS variable is a label the browser keeps on the page. Tailwind classes such as `bg-brand` and `text-ink` are wired to those labels. Change the label, and every button, card, and heading that uses it follows. The light notebook and the dark ink paper are the same labels with different values. The class `dark` on the page root swaps the variables. A small script in `index.html` adds that class before the first paint, so the phone does not flash the wrong paper. Settings still saves `light`, `dark`, or `system` in the same place as before.
+
+The fonts are files the app ships with itself, from the `@fontsource` packages. Instrument Sans is the reading font. JetBrains Mono is the code font. Caveat is the handwriting, and it is used only for a short note such as "almost there!" or "nice!", not for whole paragraphs. Nothing is loaded from a fonts website, because some networks block those sites. The service worker caches the font files with the rest of the app, so they are there offline too.
+
+The code colours are one theme on every sample and in the editor: a navy sheet, pink keywords, yellow function names, green strings. Light mode and dark mode share that sheet, so a lesson and the Code tab match. Long lines wrap inside the block, and the block can also scroll sideways, so a line is not cut off on a narrow phone.
+
+The streak is seven day boxes for the current week. A day you studied is soft green with a check. Today has a navy outline. A day you missed is an empty box. It is never red, and there is no confetti.

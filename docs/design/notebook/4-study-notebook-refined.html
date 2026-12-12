@@ -1,0 +1,107 @@
+<!doctype html><html><head><meta charset="utf-8"><title>4 Study notebook refined</title><style>
+@font-face{font-family:'Caveat';src:url('fonts/Caveat.ttf');font-weight:400 700}
+@font-face{font-family:'Patrick Hand';src:url('fonts/PatrickHand.ttf')}
+@font-face{font-family:'Archivo';src:url('file:///usr/share/fonts/truetype/sand-box/google/Archivo/Archivo-VariableFont_wdth,wght.ttf');font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:'Space Grotesk';src:url('file:///usr/share/fonts/truetype/sand-box/google/Space%20Grotesk/SpaceGrotesk-VariableFont_wght.ttf');font-weight:300 700}
+@font-face{font-family:'Nunito';src:url('file:///usr/share/fonts/truetype/sand-box/google/Nunito/Nunito-VariableFont_wght.ttf');font-weight:200 1000}
+@font-face{font-family:'Inter';src:url('file:///usr/share/fonts/truetype/sand-box/google/Inter/Inter-VariableFont_opsz,wght.ttf');font-weight:100 900}
+</style><style>*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden}
+body{position:relative}
+.i{width:22px;height:22px;flex:none}
+.screen{height:844px;display:flex;flex-direction:column}
+.main{flex:1;overflow:hidden}
+.tabbar{height:72px;flex:none;display:flex}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px}
+.header{height:60px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+
+@font-face{font-family:'Instrument Sans';src:url('fonts/InstrumentSans.ttf');font-weight:400 700}
+body{font-family:'Instrument Sans','Inter',sans-serif;color:#1C2033;
+ background-color:#FCFCFA;
+ background-image:radial-gradient(#DDE3EE 1px,transparent 1.2px);
+ background-size:18px 18px;background-position:9px 9px}
+.screen{position:relative}
+.margin{position:absolute;top:0;bottom:0;left:22px;width:1px;background:rgba(226,120,140,.28);z-index:0}
+.header,.main,.tabbar{position:relative;z-index:1}
+.header{height:60px;padding:0 20px 0 36px;border-bottom:1px solid #E6E9F0;background:rgba(252,252,250,.6)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:8px;background:#232C6B;color:#fff;display:grid;place-items:center}
+.logo svg{width:17px;height:17px}
+.header h1{font-size:17.5px;font-weight:650;letter-spacing:-.2px;color:#1C2033}
+.header .gear{width:38px;height:38px;display:grid;place-items:center;color:#3A4060;border-radius:50%}
+.main{padding:18px 20px 0 36px;display:flex;flex-direction:column}
+.greet .date{font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#5B6180}
+.greet h2{font-size:27px;font-weight:650;letter-spacing:-.5px;line-height:1.2;margin-top:5px;color:#171B2E}
+.greet h2 .hl{background:linear-gradient(transparent 62%,rgba(255,222,80,.85) 62%,rgba(255,222,80,.85) 94%,transparent 94%);padding:0 2px}
+.plan{position:relative;margin-top:16px;background:#FFFFFF;border:1px solid #E6E3D6;border-top:5px solid #FFE27A;border-radius:14px;padding:14px 16px 15px;
+ box-shadow:0 1px 2px rgba(30,34,60,.05),0 6px 16px -8px rgba(30,34,60,.14)}
+.plan .lbl{font-size:12px;font-weight:650;letter-spacing:1.1px;text-transform:uppercase;color:#6B5A12}
+.plan h3{font-size:18px;font-weight:650;letter-spacing:-.2px;line-height:1.3;color:#171B2E;margin-top:5px}
+.note{position:absolute;right:18px;top:15px;font-family:'Caveat';font-weight:600;font-size:20px;color:#2B3A8F;transform:rotate(-3deg);line-height:1}
+.note svg{display:block;margin:1px auto 0;width:34px;height:12px}
+.plan .row{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.tasks .t{font-size:13px;font-weight:600;color:#3D4260}
+.segs{display:flex;gap:5px;margin-bottom:6px}
+.segs i{display:block;width:36px;height:7px;border-radius:2px;background:#E7E9F0}
+.segs i.on{background:#8FD99A}
+.btn{font-family:inherit;font-size:14.5px;font-weight:650;background:#232C6B;color:#fff;border:none;border-radius:10px;padding:11px 16px;display:flex;align-items:center;gap:6px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.btn .i{width:17px;height:17px;stroke-width:2.4}
+.card{background:#fff;border:1px solid #E6E9F0;border-radius:14px;box-shadow:0 1px 2px rgba(30,34,60,.04)}
+.streak{margin-top:16px;padding:14px 16px 14px}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+h4{font-size:16px;font-weight:650;letter-spacing:-.1px;color:#171B2E}
+.streak .n{font-family:'Caveat';font-weight:600;font-size:21px;color:#9A3A62;line-height:1;background:linear-gradient(transparent 62%,rgba(255,176,202,.7) 62%,rgba(255,176,202,.7) 94%,transparent 94%);padding:0 3px}
+.days{display:flex;justify-content:space-between;margin-top:12px}
+.day{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#5B6180}
+.st{width:34px;height:34px;border-radius:9px;display:grid;place-items:center}
+.st.done{background:#DDF3DF;color:#1F7A3A;position:relative}
+.st.done::after{content:"";position:absolute;left:3px;right:3px;bottom:4px;height:7px;background:rgba(120,214,134,.55);border-radius:2px;z-index:0}
+.st.done .i{width:18px;height:18px;stroke-width:3;position:relative;z-index:1}
+.st.today{border:2px solid #232C6B;background:#fff}
+.st.today b{width:8px;height:8px;border-radius:50%;background:#232C6B;display:block}
+.day.today span{color:#232C6B;font-weight:700}
+.st.up{border:1.5px solid #D9DDE8;background:#FAFBFD}
+.mods{margin-top:20px}
+.mods .top{margin-bottom:10px;align-items:center}
+.mods .all{font-size:13px;font-weight:650;color:#232C6B}
+.mlist{padding:4px 16px}
+.m{display:flex;align-items:center;gap:13px;padding:9px 0;border-bottom:1px solid #EEF0F5}
+.m:last-child{border-bottom:none}
+.mi{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#1C2033}
+.mi .i{width:20px;height:20px}
+.mb{flex:1}
+.mb .r{display:flex;justify-content:space-between;align-items:baseline}
+.mb .r b{font-size:15px;font-weight:600;color:#1C2033}
+.mb .r span{font-size:13px;font-weight:650;color:#3D4260;font-variant-numeric:tabular-nums}
+.bar{height:8px;margin-top:7px;position:relative;border-radius:2px;background:#EEF0F5;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px}
+.next{margin-top:14px;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px dashed #CFD5E3;border-radius:14px;background:rgba(255,255,255,.55)}
+.next .ni{width:34px;height:34px;border-radius:9px;background:#FFF3C4;display:grid;place-items:center;color:#6B5A12}
+.next .ni .i{width:18px;height:18px}
+.next .tx{flex:1}
+.next .tx small{display:block;font-size:11.5px;font-weight:650;letter-spacing:1px;text-transform:uppercase;color:#5B6180}
+.next .tx b{display:block;font-size:14.5px;font-weight:600;color:#1C2033;margin-top:1px}
+.next .go{color:#232C6B}
+.next .go .i{width:18px;height:18px}
+.tabbar{background:#fff;border-top:1px solid #E6E9F0;padding-bottom:6px}
+.tab{font-size:11px;font-weight:600;color:#626885;gap:3px}
+.tab.on{color:#232C6B;font-weight:700}
+.pill{width:50px;height:28px;display:grid;place-items:center;border-radius:14px;position:relative}
+.tab.on .pill{background:linear-gradient(transparent 30%,rgba(255,222,80,.85) 30%,rgba(255,222,80,.85) 92%,transparent 92%)}
+</style></head><body><div class="screen"><div class="margin"></div>
+<header class="header"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></div><h1>Learn Companion</h1></div><div class="gear"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg></div></header>
+<main class="main">
+ <div class="greet"><div class="date">Friday, 11 December</div><h2>Good evening, <span class="hl">Hauwa</span></h2></div>
+ <section class="plan">
+  
+  <div class="lbl">Today's plan</div><div class="note">almost there!</div><h3>Continue: Python for data work</h3>
+  <div class="row"><div class="tasks"><div class="segs"><i class="on"></i><i class="on"></i><i></i></div><div class="t">2 of 3 tasks done</div></div>
+  <button class="btn">Continue <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></button></div>
+ </section>
+ <section class="streak card"><div class="top"><h4>Streak</h4><div class="n">4 days in a row</div></div>
+  <div class="days"><div class="day done"><div class="st done"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></div><span>M</span></div><div class="day done"><div class="st done"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></div><span>T</span></div><div class="day done"><div class="st done"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></div><span>W</span></div><div class="day done"><div class="st done"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></div><span>T</span></div><div class="day today"><div class="st today"><b></b></div><span>F</span></div><div class="day up"><div class="st up"></div><span>S</span></div><div class="day up"><div class="st up"></div><span>S</span></div></div></section>
+ <section class="mods"><div class="top"><h4>Your modules</h4><span class="all">See all</span></div><div class="mlist card"><div class="m"><div class="mi" style="background:#FFF3C4"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg></div><div class="mb"><div class="r"><b>Programming</b><span>60%</span></div><div class="bar"><i style="width:60%;background:#F5CE3E"></i></div></div></div><div class="m"><div class="mi" style="background:#FDE0EA"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2" /></svg></div><div class="mb"><div class="r"><b>Mathematics</b><span>25%</span></div><div class="bar"><i style="width:25%;background:#F28CB0"></i></div></div></div><div class="m"><div class="mi" style="background:#DDF3DF"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" /><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /></svg></div><div class="mb"><div class="r"><b>Data Analysis</b><span>10%</span></div><div class="bar"><i style="width:10%;background:#79D089"></i></div></div></div><div class="m"><div class="mi" style="background:#FFF3C4"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /><path d="M18 18a4 4 0 0 0 2-7.465" /><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /></svg></div><div class="mb"><div class="r"><b>Classical ML</b><span>0%</span></div><div class="bar"><i style="width:0%;background:#F5CE3E"></i></div></div></div></div></section>
+ <div class="next"><div class="ni"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2" /></svg></div><div class="tx"><small>Next up</small><b>Mathematics · Vectors &amp; matrices</b></div><div class="go"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></div></div>
+</main>
+<nav class="tabbar"><div class="tab on"><div class="pill"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></div>Home</div><div class="tab "><div class="pill"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /><path d="M15 5.764v15" /><path d="M9 3.236v15" /></svg></div>Roadmap</div><div class="tab "><div class="pill"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" /></svg></div>Code</div><div class="tab "><div class="pill"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" /></svg></div>Resources</div><div class="tab "><div class="pill"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="m19 9-5 5-4-4-3 3" /></svg></div>Progress</div></nav>
+</div></body></html>

@@ -7,7 +7,7 @@ import { exerciseByLessonId } from '../data/exercises'
 import { LessonProse } from '../components/LessonProse'
 import { LessonVideo } from '../components/LessonVideo'
 import { ResourceCard } from '../components/ResourceCard'
-import { CheckIcon, FlagIcon } from '../components/icons'
+import { ArrowLeftIcon, CheckIcon, FlagIcon } from '../components/icons'
 
 export function Lesson() {
   const { id } = useParams()
@@ -28,7 +28,7 @@ export function Lesson() {
   if (!found) {
     return (
       <div className="mx-auto max-w-3xl">
-        <h1 className="text-[26px] font-semibold tracking-tight">Lesson not found</h1>
+        <h1 className="page-title">Lesson not found</h1>
         <p className="mt-2 text-[15px] text-muted">That lesson is not on the roadmap.</p>
         <Link to="/roadmap" className="mt-4 inline-flex h-12 items-center font-semibold text-brand-ink">
           Back to My Roadmap
@@ -49,32 +49,50 @@ export function Lesson() {
     setPanel((current) => (current?.id === resourceId && current.which === which ? null : { id: resourceId, which }))
   }
 
+  const step = topic.lessons.findIndex((item) => item.id === lesson.id) + 1
+
   return (
-    <article className="mx-auto max-w-3xl space-y-6">
+    <article className="mx-auto max-w-3xl space-y-4">
       <header>
-        <p className="text-sm text-muted">
-          <Link to="/roadmap" className="font-medium text-brand-ink">
-            {module.title}
+        <div className="flex items-center gap-2">
+          <Link
+            to="/roadmap"
+            aria-label={`Back to ${module.title}`}
+            className="-ml-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink"
+          >
+            <ArrowLeftIcon width={22} height={22} strokeWidth={2} />
           </Link>
-          <span> · {topic.title}</span>
-        </p>
-        <div className="mt-2 flex items-start gap-2">
-          <h1 className="min-w-0 flex-1 text-[26px] font-semibold leading-tight tracking-tight sm:text-3xl">
-            {lesson.title}
-          </h1>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F1E1A0] bg-[#FFF3C4] px-2.5 py-1 text-[13px] font-[650] text-[#5A4A0E]">
+            {module.shortTitle}
+          </span>
           <button
             type="button"
             aria-pressed={revise}
             aria-label="Revise this"
             title="Revise this"
             onClick={() => setReviseLesson(lesson.id, !revise)}
-            className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full ${
-              revise ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-canvas'
+            className={`ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full ${
+              revise ? 'bg-accent-soft text-accent' : 'text-[#3A4060] hover:bg-surface dark:text-ink'
             }`}
           >
             <FlagIcon width={18} height={18} filled={revise} />
           </button>
         </div>
+        <div className="mt-3 flex items-center gap-2.5">
+          <span className="kicker shrink-0">
+            Lesson {step} of {topic.lessons.length}
+          </span>
+          <div className="flex min-w-0 flex-1 gap-1" aria-hidden="true">
+            {topic.lessons.map((item, index) => (
+              <i
+                key={item.id}
+                className={`h-[5px] flex-1 rounded-full ${index < step ? 'bg-[#F5CE3E]' : 'bg-[#E3E6EF] dark:bg-track'}`}
+              />
+            ))}
+          </div>
+        </div>
+        <h1 className="page-title mt-2.5">{lesson.title}</h1>
+        <p className="mt-1 text-sm text-muted">{topic.title}</p>
         <p className="mt-2 text-[15px] text-muted">
           About {lesson.minutes} min for this page. Linked courses can be longer.
         </p>
@@ -84,14 +102,14 @@ export function Lesson() {
       </header>
 
       {(modulePrereqs.length > 0 || topicPrereqs.length > 0) && (
-        <p className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-muted">
+        <p className="paper px-4 py-3 text-sm text-muted">
           Prerequisites:{' '}
           <span className="font-medium text-ink">{[...modulePrereqs, ...topicPrereqs].join(', ')}</span>
         </p>
       )}
 
-      <section aria-labelledby="objectives" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <h2 id="objectives" className="text-xs font-semibold uppercase tracking-wider text-muted">
+      <section aria-labelledby="objectives" className="paper p-4 sm:p-5">
+        <h2 id="objectives" className="kicker">
           Learning objectives
         </h2>
         <ul className="mt-3 space-y-2">
@@ -105,14 +123,14 @@ export function Lesson() {
       </section>
 
       <section aria-labelledby="explanation">
-        <h2 id="explanation" className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">
+        <h2 id="explanation" className="kicker mb-3">
           Explanation
         </h2>
         <LessonProse source={lesson.explanation} />
         {exercise && (
           <Link
             to={`/code/${lesson.id}`}
-            className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-xl bg-brand px-5 text-[15px] font-semibold text-white hover:bg-brand-dark sm:w-auto"
+            className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-[10px] bg-brand px-5 text-[15px] font-[650] text-white hover:bg-brand-dark sm:w-auto"
           >
             Try it in the code session
           </Link>
@@ -120,7 +138,7 @@ export function Lesson() {
       </section>
 
       <section aria-labelledby="resources" className="space-y-3">
-        <h2 id="resources" className="text-xs font-semibold uppercase tracking-wider text-muted">
+        <h2 id="resources" className="kicker">
           Resources
         </h2>
         {lesson.resources.map((resource) =>
@@ -140,7 +158,7 @@ export function Lesson() {
       <button
         type="button"
         onClick={() => setLessonComplete(lesson.id, !done)}
-        className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold sm:w-auto ${
+        className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] px-5 text-[15px] font-[650] sm:w-auto ${
           done ? 'border border-brand/40 bg-brand-soft text-brand-ink' : 'bg-brand text-white hover:bg-brand-dark'
         }`}
       >
@@ -150,7 +168,7 @@ export function Lesson() {
 
       <nav aria-label="Lesson" className="grid gap-3 sm:grid-cols-2">
         {prev && (
-          <Link to={`/lesson/${prev.lesson.id}`} className="rounded-2xl border border-line bg-surface p-4">
+          <Link to={`/lesson/${prev.lesson.id}`} className="paper p-4">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted">Previous</span>
             <span className="mt-1 block font-medium leading-snug">{prev.lesson.title}</span>
           </Link>
@@ -158,7 +176,7 @@ export function Lesson() {
         {next && (
           <Link
             to={`/lesson/${next.lesson.id}`}
-            className={`rounded-2xl border border-line bg-surface p-4 ${prev ? 'sm:text-right' : ''}`}
+            className={`paper p-4 ${prev ? 'sm:text-right' : ''}`}
           >
             <span className="text-xs font-semibold uppercase tracking-wider text-muted">Next</span>
             <span className="mt-1 block font-medium leading-snug">{next.lesson.title}</span>

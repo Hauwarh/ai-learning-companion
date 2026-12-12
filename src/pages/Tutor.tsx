@@ -21,14 +21,14 @@ export function Tutor() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header>
-        <h1 className="text-[26px] font-semibold tracking-tight sm:text-3xl">AI Tutor</h1>
+        <h1 className="page-title">AI Tutor</h1>
         <p className="mt-2 text-[15px] leading-relaxed text-muted">
           The tutor that answers you arrives in V0.4. For now, a question you type is saved here so it is ready.
         </p>
       </header>
 
-      <section aria-labelledby="pending" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <h2 id="pending" className="text-xs font-semibold uppercase tracking-wider text-muted">
+      <section aria-labelledby="pending" className="paper p-4 sm:p-5">
+        <h2 id="pending" className="kicker">
           Question waiting for your tutor
         </h2>
         {state.pendingQuestion ? (
@@ -65,14 +65,14 @@ export function Tutor() {
           placeholder="What is a gradient, in one sentence?"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? 'tutor-error' : undefined}
-          className="w-full rounded-xl border border-line bg-canvas px-4 py-3 text-base outline-none focus:border-brand"
+          className="field"
         />
         {error && (
-          <p id="tutor-error" role="alert" className="text-sm text-red-700 dark:text-red-300">
+          <p id="tutor-error" role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}
-        <button type="submit" className="h-12 rounded-xl bg-brand px-5 text-[15px] font-semibold text-white hover:bg-brand-dark">
+        <button type="submit" className="h-12 rounded-[10px] bg-brand px-5 text-[15px] font-[650] text-white hover:bg-brand-dark">
           Save question
         </button>
       </form>

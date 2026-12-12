@@ -20,7 +20,7 @@ const base = '/ai-learning-companion/'
 export default defineConfig({
   base,
   define: {
-    __APP_VERSION__: JSON.stringify('V0.3'),
+    __APP_VERSION__: JSON.stringify('V0.3.1'),
     __APP_BUILD_SHA__: JSON.stringify(shortSha()),
     __APP_BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
   },
@@ -44,8 +44,8 @@ export default defineConfig({
         scope: base,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#f5f7f6',
-        theme_color: '#2f6f68',
+        background_color: '#fcfcfa',
+        theme_color: '#232c6b',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
@@ -53,7 +53,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,webmanifest,woff,woff2}'],
         // Offline / deep links inside the app are served the app's index.html.
         navigateFallback: base + 'index.html',
         // Pyodide is not part of this build. The code worker loads it from

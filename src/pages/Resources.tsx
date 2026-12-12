@@ -47,7 +47,7 @@ export function Resources() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <header>
-        <h1 className="text-[26px] font-semibold tracking-tight sm:text-3xl">Resources</h1>
+        <h1 className="page-title">Resources</h1>
         <p className="mt-1 text-[15px] text-muted">
           Every link from the lessons in modules 1 to 4. Mark one Saved to come back to it, or Done when you finish.
         </p>
@@ -63,7 +63,7 @@ export function Resources() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Title, author, or lesson"
-          className="h-12 w-full rounded-xl border border-line bg-surface px-3 text-base outline-none focus:border-brand"
+          className="field h-12"
         />
 
         <label htmlFor="module-filter" className="block text-sm font-medium">
@@ -73,7 +73,7 @@ export function Resources() {
           id="module-filter"
           value={moduleId}
           onChange={(event) => setModuleId(event.target.value)}
-          className="h-12 w-full rounded-xl border border-line bg-surface px-3 text-base outline-none focus:border-brand"
+          className="field h-12"
         >
           <option value="all">All modules</option>
           {coreModules.map((module) => (
@@ -122,7 +122,7 @@ export function Resources() {
       </p>
 
       {filtered.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line bg-surface p-6 text-center text-[15px] text-muted">
+        <p className="rounded-[14px] border border-dashed border-line bg-surface p-6 text-center text-[15px] text-muted">
           No resources match those filters.
         </p>
       ) : (

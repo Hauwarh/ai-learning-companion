@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useStore } from '../store/storeContext'
+import { BookIcon } from './icons'
 
 /** First-open screen: asks for the learner's name. No sign-in needed. */
 export function Welcome() {
@@ -17,10 +18,13 @@ export function Welcome() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center px-5 py-10">
-      <div className="w-full max-w-sm rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
-        <img src={import.meta.env.BASE_URL + "pwa-192x192.png"} alt="" className="mb-5 h-16 w-16 rounded-2xl" />
-        <h1 className="text-2xl font-semibold tracking-tight">Welcome to AI Learning Companion</h1>
+    <main className="flex min-h-dvh items-center justify-center px-5 py-10 pl-9">
+      <div className="nb-margin" aria-hidden="true" />
+      <div className="paper w-full max-w-sm border-t-[5px] border-t-[#FFE27A] p-6 sm:p-8">
+        <span className="mb-5 grid h-12 w-12 place-items-center rounded-[10px] bg-brand text-white">
+          <BookIcon width={24} height={24} strokeWidth={2} />
+        </span>
+        <h1 className="text-[26px] leading-tight font-[650] tracking-tight text-heading">Welcome to Learn Companion</h1>
         <p className="mt-2 text-[15px] text-muted">
           Your personal space to learn AI and machine learning, one day at a time. What should we call you?
         </p>
@@ -42,16 +46,16 @@ export function Welcome() {
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? 'name-error' : undefined}
             placeholder="e.g. Hauwa"
-            className="h-12 w-full rounded-xl border border-line bg-canvas px-4 text-base outline-none focus:border-brand"
+            className="field h-12"
           />
           {error && (
-            <p id="name-error" role="alert" className="mt-1.5 text-sm text-red-700 dark:text-red-300">
+            <p id="name-error" role="alert" className="mt-1.5 text-sm text-danger">
               {error}
             </p>
           )}
           <button
             type="submit"
-            className="mt-5 h-12 w-full rounded-xl bg-brand text-base font-semibold text-white hover:bg-brand-dark"
+            className="mt-5 h-12 w-full rounded-[10px] bg-brand text-base font-[650] text-white hover:bg-brand-dark"
           >
             Start learning
           </button>

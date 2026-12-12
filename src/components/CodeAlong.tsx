@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { CodeEditor, type CodeEditorApi } from './CodeEditor'
+import { CodeFrame } from './CodeFrame'
 import { SymbolKeys } from './SymbolKeys'
+import { PlayIcon } from './icons'
 import { useDark } from '../hooks/useDark'
 import { usePythonSession, type PythonPhase } from '../py/usePythonSession'
 import { useStore } from '../store/storeContext'
@@ -74,41 +76,44 @@ export function CodeAlong({ resourceId }: { resourceId: string }) {
   }
 
   return (
-    <div className="space-y-2 rounded-xl border border-line bg-canvas p-2">
-      <div className="h-36 overflow-hidden rounded-lg border border-line bg-surface">
-        <CodeEditor initialCode={saved} dark={dark} apiRef={editorApi} onChange={saveSoon} />
-      </div>
+    <div className="space-y-2">
+      <CodeFrame filename="code-along.py">
+        <div className="h-36">
+          <CodeEditor initialCode={saved} dark={dark} apiRef={editorApi} onChange={saveSoon} />
+        </div>
+      </CodeFrame>
       <SymbolKeys onInsert={(text, cursorBack) => editorApi.current?.insert(text, cursorBack ?? 0)} />
       <button
         type="button"
         onClick={onRun}
         disabled={!running && !canRun && python.phase !== 'failed'}
-        className={`h-11 w-full rounded-xl text-[15px] font-semibold text-white disabled:opacity-60 ${
-          running ? 'bg-red-800' : 'bg-brand'
+        className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-[11px] text-[15px] font-[650] disabled:opacity-60 ${
+          running ? 'border border-line bg-surface text-ink' : 'bg-brand text-white'
         }`}
       >
+        {!running && python.phase !== 'failed' && python.phase !== 'loading' && python.phase !== 'restarting' && (
+          <PlayIcon width={16} height={16} />
+        )}
         {runLabel(python.phase, running)}
       </button>
-      <section aria-live="polite" aria-label="Program output" className="max-h-28 overflow-auto text-[14px]">
+      <section aria-live="polite" aria-label="Program output" className="paper max-h-36 overflow-auto px-3 py-2 text-[14px]">
         {python.phase === 'loading' && (
           <p className="text-sm text-muted">Loading Python on this phone. The video stays where it is.</p>
         )}
         {python.phase === 'failed' && (
-          <p className="text-sm text-red-700 dark:text-red-300" role="alert">
+          <p className="text-sm text-danger" role="alert">
             {python.loadError ?? 'Python could not be downloaded. Check your connection and press Retry.'}
           </p>
         )}
         {output.notice && <p className="text-sm font-medium">{output.notice}</p>}
         {output.error && (
-          <pre className="whitespace-pre-wrap break-words font-mono text-[13px] text-red-800 dark:text-red-200">
-            {output.error}
-          </pre>
+          <pre className="font-mono text-[13px] break-words whitespace-pre-wrap text-danger">{output.error}</pre>
         )}
         {output.stderr && !output.error && (
-          <pre className="whitespace-pre-wrap break-words font-mono text-[13px]">{output.stderr}</pre>
+          <pre className="font-mono text-[13px] break-words whitespace-pre-wrap">{output.stderr}</pre>
         )}
-        {output.stdout && <pre className="whitespace-pre-wrap break-words font-mono text-[13px]">{output.stdout}</pre>}
-        {showResult && <pre className="whitespace-pre-wrap break-words font-mono text-[13px]">{output.result}</pre>}
+        {output.stdout && <pre className="font-mono text-[13px] break-words whitespace-pre-wrap">{output.stdout}</pre>}
+        {showResult && <pre className="font-mono text-[13px] break-words whitespace-pre-wrap">{output.result}</pre>}
       </section>
     </div>
   )

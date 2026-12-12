@@ -1,23 +1,38 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { parseExplanation } from '../data/explanation'
-import { highlightPython } from '../highlight/python'
+import { highlightPython, type PythonSpan } from '../highlight/python'
 import { SCRATCH_ID } from '../data/exercises'
-import { useDark } from '../hooks/useDark'
 import { useStore } from '../store/storeContext'
+import { CodeFrame } from './CodeFrame'
 import { CheckIcon, CodeIcon, CopyIcon } from './icons'
 
 function isPython(language: string): boolean {
   return language === '' || language === 'python' || language === 'py'
 }
 
+function toLines(code: string, spans: PythonSpan[]): PythonSpan[][] {
+  const lines: PythonSpan[][] = [[]]
+  const push = (text: string, className: string) => {
+    const parts = text.split('\n')
+    parts.forEach((part, index) => {
+      if (index > 0) lines.push([])
+      if (part.length > 0) lines[lines.length - 1].push({ text: part, className })
+    })
+  }
+  if (spans.length === 0) push(code, '')
+  else for (const span of spans) push(span.text, span.className)
+  return lines
+}
+
 function CodeSample({ code, language }: { code: string; language: string }) {
   const navigate = useNavigate()
-  const { state, setCodeSession } = useStore()
-  const dark = useDark(state.theme)
+  const { setCodeSession } = useStore()
   const python = isPython(language)
-  const spans = useMemo(() => highlightPython(code, dark), [code, dark])
+  const spans = useMemo(() => highlightPython(code), [code])
+  const lines = useMemo(() => toLines(code, spans), [code, spans])
   const [copied, setCopied] = useState(false)
+  const filename = `${python ? 'python' : language || 'snippet'}.py`.replace(/\.py\.py$/, '.py')
 
   async function copy() {
     try {
@@ -44,44 +59,47 @@ function CodeSample({ code, language }: { code: string; language: string }) {
   }
 
   return (
-    <div className="relative">
-      <div className="absolute top-1.5 right-1.5 flex gap-1">
-        <button
-          type="button"
-          aria-label={copied ? 'Copied' : 'Copy code'}
-          onClick={() => void copy()}
-          className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-canvas/90 text-muted"
-        >
-          {copied ? <CheckIcon width={16} height={16} /> : <CopyIcon width={16} height={16} />}
-        </button>
-        {python && (
-          <button
-            type="button"
-            aria-label="Open in code session"
-            onClick={openInSession}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-canvas/90 text-muted"
-          >
-            <CodeIcon width={16} height={16} />
+    <CodeFrame
+      filename={filename}
+      actions={
+        <>
+          <button type="button" onClick={() => void copy()} className="nb-ib" aria-label={copied ? 'Copied' : 'Copy code'}>
+            {copied ? <CheckIcon width={15} height={15} /> : <CopyIcon width={15} height={15} />}
+            {copied ? 'Copied' : 'Copy'}
           </button>
-        )}
-      </div>
-      <pre className="lesson-code overflow-x-auto rounded-xl border border-line bg-surface p-3 pr-20 font-mono text-[13px] leading-relaxed text-ink dark:border-[#21252b] dark:bg-[#282c34] dark:text-[#abb2bf]">
-        <code>
-          {spans.map((span, index) =>
-            span.className ? (
-              <span key={index} className={span.className}>
-                {span.text}
-              </span>
-            ) : (
-              span.text
-            ),
+          {python && (
+            <button type="button" onClick={openInSession} className="nb-ib" aria-label="Open in code session">
+              <CodeIcon width={15} height={15} />
+              Open in Code
+            </button>
           )}
-        </code>
+        </>
+      }
+    >
+      <pre className="lesson-code nb-code-lines">
+        {lines.map((line, index) => (
+          <div className="ln" key={index}>
+            <span className="n">{index + 1}</span>
+            <span className="c">
+              {line.length === 0
+                ? ' '
+                : line.map((span, spanIndex) =>
+                    span.className ? (
+                      <span key={spanIndex} className={span.className}>
+                        {span.text}
+                      </span>
+                    ) : (
+                      <span key={spanIndex}>{span.text}</span>
+                    ),
+                  )}
+            </span>
+          </div>
+        ))}
       </pre>
       <p className="sr-only" role="status">
         {copied ? 'Copied' : ''}
       </p>
-    </div>
+    </CodeFrame>
   )
 }
 
@@ -89,7 +107,7 @@ function CodeSample({ code, language }: { code: string; language: string }) {
 export function LessonProse({ source }: { source: string }) {
   const blocks = parseExplanation(source)
   return (
-    <div className="space-y-4 text-[16px] leading-relaxed">
+    <div className="space-y-4 text-[15px] leading-relaxed text-[#333852] dark:text-ink">
       {blocks.map((block, index) => {
         if (block.type === 'code') {
           return <CodeSample key={index} code={block.code} language={block.language} />

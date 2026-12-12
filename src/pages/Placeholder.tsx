@@ -11,8 +11,8 @@ interface PlaceholderProps {
 export function Placeholder({ title, version, description, children }: PlaceholderProps) {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-[26px] font-semibold tracking-tight sm:text-3xl">{title}</h1>
-      <div className="rounded-2xl border border-dashed border-line bg-surface p-6 text-center sm:p-10">
+      <h1 className="page-title">{title}</h1>
+      <div className="rounded-[14px] border border-dashed border-line bg-surface p-6 text-center sm:p-10">
         <span className="inline-block rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
           Coming in {version}
         </span>

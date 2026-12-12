@@ -3,42 +3,62 @@
 /* Class-based dark mode, so a saved choice can override the phone setting. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Calm colour palette, defined once and used as Tailwind classes
-   e.g. bg-brand, text-ink, border-line */
+/*
+  Notebook palette. These names are the design tokens: Tailwind classes such as
+  bg-brand and text-ink read the variables, and .dark swaps the same names.
+*/
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --color-canvas: #f5f7f6;
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --font-hand: "Caveat", cursive;
+
+  --color-canvas: #fcfcfa;
   --color-surface: #ffffff;
-  --color-ink: #1d2b29;
-  --color-muted: #556663;
-  --color-line: #e1e8e6;
-  --color-brand: #2f6f68;
-  --color-brand-dark: #245750;
-  --color-brand-ink: #245750;
-  --color-brand-soft: #e4efec;
-  --color-accent: #c98a2b;
-  --color-accent-soft: #fbf1df;
+  --color-ink: #1c2033;
+  --color-heading: #171b2e;
+  --color-muted: #5b6180;
+  --color-line: #e6e9f0;
+  --color-track: #eef0f5;
+  --color-brand: #232c6b;
+  --color-brand-dark: #1a2256;
+  --color-brand-ink: #232c6b;
+  --color-brand-soft: #eef0f8;
+  --color-accent: #9a3a62;
+  --color-accent-soft: #fde0ea;
+  --color-gold: #6b5a12;
+  --color-hand: #2b3a8f;
+  --color-hand-pink: #9a3a62;
+  --color-danger: #8a2e3a;
+  --color-dot: #dde3ee;
+  --color-margin: rgba(226, 120, 140, 0.28);
 }
 
-/* Same names, darker surfaces. brand stays deep enough for white button text. */
 .dark {
-  --color-canvas: #101716;
-  --color-surface: #1b2624;
-  --color-ink: #e8f1ef;
-  --color-muted: #adbfbb;
-  --color-line: #334643;
-  --color-brand: #2f7d74;
-  --color-brand-dark: #26655e;
-  --color-brand-ink: #9fd4cc;
-  --color-brand-soft: #20312e;
-  --color-accent: #e3b15a;
-  --color-accent-soft: #3a2e1a;
+  --color-canvas: #121622;
+  --color-surface: #1c2436;
+  --color-ink: #e8ecf6;
+  --color-heading: #f4f6fc;
+  --color-muted: #b7c0d8;
+  --color-line: #343e58;
+  --color-track: #2a334c;
+  --color-brand: #232c6b;
+  --color-brand-dark: #3a468f;
+  --color-brand-ink: #d5defb;
+  --color-brand-soft: #262e4c;
+  --color-accent: #f6c0d4;
+  --color-accent-soft: #3a2430;
+  --color-gold: #f3d98a;
+  --color-hand: #d5defb;
+  --color-hand-pink: #f6c0d4;
+  --color-danger: #f6c6ce;
+  --color-dot: #2c354c;
+  --color-margin: rgba(232, 150, 166, 0.45);
 }
 
 :root {
-  --app-header: 3.5rem;
-  /* Matches the phone tab bar: the 4rem row, a little border, and the home-indicator inset. */
-  --app-tab: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+  --app-header: 3.75rem;
+  /* Phone tab bar: the row, a little border, and the home-indicator inset. */
+  --app-tab: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 768px) {
@@ -52,55 +72,274 @@ html {
 }
 
 body {
-  @apply bg-canvas text-ink font-sans antialiased;
+  @apply text-ink font-sans antialiased;
+  background-color: var(--color-canvas);
+  background-image: radial-gradient(var(--color-dot) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+  background-position: 9px 9px;
   font-size: 16px;
   line-height: 1.5;
 }
 
-/* Visible keyboard focus for accessibility */
-:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--color-brand) 60%, white);
-  outline-offset: 2px;
-}
-
-.dark :focus-visible {
-  outline-color: var(--color-brand-ink);
-}
-
-/* Built-in names. Same class in lesson samples and the Code tab, so the colours match. */
-.lesson-code .py-builtin,
-.cm-editor .py-builtin,
-.cm-editor .py-builtin span {
-  color: #0f766e;
-}
-
-.dark .lesson-code .py-builtin,
-.dark .cm-editor .py-builtin,
-.dark .cm-editor .py-builtin span {
-  color: #d19a66;
-}
-
-/* A few pieces, transform only, removed from the page after they finish. */
-.confetti-piece {
+/* Pink margin line of the notebook page. It sits in the left gutter. */
+.nb-margin {
   position: fixed;
   top: 0;
-  z-index: 40;
-  width: 8px;
-  height: 14px;
-  border-radius: 2px;
-  animation: confetti-fall 1.35s ease-in forwards;
+  bottom: 0;
+  left: 22px;
+  z-index: 15;
+  width: 1px;
+  background: var(--color-margin);
   pointer-events: none;
 }
 
-@keyframes confetti-fall {
-  to {
-    transform: translate3d(var(--dx), 72vh, 0) rotate(220deg);
-    opacity: 0;
-  }
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-brand-ink) 70%, white);
+  outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .confetti-piece {
-    display: none;
-  }
+.page-title {
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  color: var(--color-heading);
+}
+
+.kicker {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.paper {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(30, 34, 60, 0.04), 0 6px 16px -8px rgba(30, 34, 60, 0.12);
+}
+
+.hand {
+  font-family: "Caveat", cursive;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.streak-note {
+  font-size: 21px;
+  color: #9a3a62;
+  background: linear-gradient(transparent 62%, rgba(255, 176, 202, 0.7) 62%, rgba(255, 176, 202, 0.7) 94%, transparent 94%);
+  padding: 0 3px;
+  transform: rotate(-2deg);
+}
+
+.dark .streak-note {
+  color: #f6c0d4;
+  background: none;
+}
+
+/* Highlighter swipe behind a word, as on the greeting name and the active tab. */
+.nb-hl {
+  background: linear-gradient(transparent 62%, rgba(255, 222, 80, 0.85) 62%, rgba(255, 222, 80, 0.85) 94%, transparent 94%);
+  padding: 0 2px;
+}
+
+/* In dark mode the swipe is a full yellow mark with dark ink, so the name stays readable. */
+.dark .nb-hl {
+  background: #ffe27a;
+  color: #171b2e;
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+.tab-pill {
+  width: 50px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  position: relative;
+}
+
+.tab-pill.on::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 1px;
+  bottom: 1px;
+  border-radius: 4px;
+  background: #ffe27a;
+}
+
+/* Code theme. Same colours in light and dark: a navy sheet, not a second palette. */
+.nb-code {
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  background: #14213d;
+  color: #e6eaf2;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(20, 33, 61, 0.12), 0 8px 20px -10px rgba(20, 33, 61, 0.35);
+}
+
+.nb-code-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px 8px 14px;
+  background: #1b2a4a;
+  border-bottom: 1px solid #26375c;
+}
+
+.nb-code-fn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-family: "Instrument Sans Variable", "Instrument Sans", sans-serif;
+  font-size: 12px;
+  color: #b9c4dc;
+}
+
+.nb-dots {
+  display: flex;
+  gap: 5px;
+  flex: none;
+}
+
+.nb-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: block;
+}
+
+.nb-code-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nb-ib {
+  height: 28px;
+  border-radius: 8px;
+  background: #24365c;
+  color: #dce3f2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  font-family: "Instrument Sans Variable", "Instrument Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nb-ib:hover {
+  background: #2d4270;
+}
+
+.nb-code-lines {
+  margin: 0;
+  padding: 12px 0 14px;
+  overflow-x: auto;
+  font-size: 12.5px;
+  line-height: 22px;
+  scrollbar-width: thin;
+  scrollbar-color: #7c8db3 #14213d;
+}
+
+.nb-code-lines::-webkit-scrollbar {
+  height: 8px;
+}
+
+.nb-code-lines::-webkit-scrollbar-thumb {
+  background: #7c8db3;
+  border-radius: 99px;
+}
+
+.ln {
+  display: flex;
+}
+
+.ln .n {
+  width: 36px;
+  flex: none;
+  text-align: right;
+  padding-right: 12px;
+  color: #7c8db3;
+  user-select: none;
+}
+
+.ln .c {
+  flex: 1;
+  min-width: 0;
+  padding-right: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Built-in names. Same class in lesson samples and the Code tab. */
+.lesson-code .py-builtin,
+.cm-editor .py-builtin,
+.cm-editor .py-builtin span {
+  color: #7fe3dc;
+}
+
+/* CodeMirror keeps the same navy sheet, and long lines wrap instead of being clipped. */
+.cm-editor {
+  height: 100%;
+  background: #14213d;
+}
+
+.cm-editor .cm-scroller {
+  overflow-x: auto;
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  line-height: 22px;
+  scrollbar-width: thin;
+  scrollbar-color: #7c8db3 #14213d;
+}
+
+.cm-editor .cm-scroller::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.cm-editor .cm-scroller::-webkit-scrollbar-thumb {
+  background: #7c8db3;
+  border-radius: 99px;
+}
+
+.cm-editor .cm-line {
+  overflow-wrap: anywhere;
+}
+
+.nb-output {
+  padding: 12px 16px 28px;
+  font-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13.5px;
+  line-height: 26px;
+  color: var(--color-ink);
+  background-image: repeating-linear-gradient(transparent 0 25px, color-mix(in srgb, var(--color-line) 80%, transparent) 25px 26px);
+  background-position: 0 12px;
+  min-height: 88px;
+}
+
+.field {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  padding: 0.55rem 0.9rem;
+  font-size: 16px;
+  color: var(--color-ink);
+}
+
+.field:focus {
+  border-color: var(--color-brand);
+  outline: none;
 }

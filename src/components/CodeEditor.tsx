@@ -3,9 +3,8 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { indentUnit, syntaxHighlighting } from '@codemirror/language'
 import { python } from '@codemirror/lang-python'
 import { Compartment, EditorState, type Extension } from '@codemirror/state'
-import { oneDark } from '@codemirror/theme-one-dark'
 import { EditorView, drawSelection, highlightActiveLine, keymap, lineNumbers } from '@codemirror/view'
-import { builtinHighlight, lightHighlightStyle } from '../highlight/python'
+import { builtinHighlight, notebookHighlightStyle } from '../highlight/python'
 
 export interface CodeEditorApi {
   insert: (text: string, cursorBack?: number) => void
@@ -19,39 +18,40 @@ interface CodeEditorProps {
   apiRef: { current: CodeEditorApi | null }
 }
 
-function editorChrome(dark: boolean): Extension {
+function editorChrome(): Extension {
   return EditorView.theme(
     {
       '&': {
         height: '100%',
-        fontSize: '16px',
-        backgroundColor: dark ? '#282c34' : 'var(--color-surface)',
-        color: dark ? '#e6ebf2' : 'var(--color-ink)',
+        fontSize: '13px',
+        backgroundColor: '#14213D',
+        color: '#E6EAF2',
       },
       '.cm-scroller': {
-        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace',
-        lineHeight: '1.5',
+        fontFamily: '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace',
+        lineHeight: '22px',
       },
-      '.cm-content': { padding: '8px 0 16px' },
+      '.cm-content': { padding: '12px 0 14px' },
       '.cm-gutters': {
-        backgroundColor: dark ? '#21252b' : 'var(--color-canvas)',
-        color: dark ? '#c5cedb' : 'var(--color-muted)',
-        borderRight: '1px solid var(--color-line)',
+        backgroundColor: '#14213D',
+        color: '#7C8DB3',
+        border: 'none',
       },
-      '.cm-lineNumbers .cm-gutterElement': { padding: '0 8px 0 4px', minWidth: '2.2em' },
-      '.cm-activeLine': { backgroundColor: dark ? 'rgba(255,255,255,0.05)' : 'rgba(47,111,104,0.07)' },
-      '.cm-activeLineGutter': { backgroundColor: 'transparent', color: dark ? '#ffffff' : 'var(--color-ink)' },
-      '.cm-line': { padding: '0 10px' },
+      '.cm-lineNumbers .cm-gutterElement': { padding: '0 12px 0 4px', minWidth: '2.4em' },
+      '.cm-activeLine': { backgroundColor: 'rgba(255,255,255,0.04)' },
+      '.cm-activeLineGutter': { backgroundColor: 'transparent', color: '#E6EAF2' },
+      '.cm-line': { padding: '0 12px 0 0' },
+      '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#FFE27A' },
+      '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': { backgroundColor: '#345080' },
+      '.cm-selectionBackground': { backgroundColor: '#2E4470' },
       '&.cm-focused': { outline: 'none' },
     },
-    { dark },
+    { dark: true },
   )
 }
 
-function highlighting(dark: boolean): Extension {
-  // oneDark includes its own highlight colours. Light mode uses the same style as lesson samples.
-  if (dark) return [oneDark, editorChrome(true)]
-  return [syntaxHighlighting(lightHighlightStyle, { fallback: true }), editorChrome(false)]
+function highlighting(): Extension {
+  return [syntaxHighlighting(notebookHighlightStyle, { fallback: true }), editorChrome()]
 }
 
 /**
@@ -86,7 +86,7 @@ export function CodeEditor({ initialCode, dark, onChange, apiRef }: CodeEditorPr
           keymap.of([...defaultKeymap, ...historyKeymap]),
           python(),
           builtinHighlight,
-          themeRef.current.of(highlighting(dark)),
+          themeRef.current.of(highlighting()),
           EditorView.contentAttributes.of({
             'aria-label': 'Python code',
             'aria-multiline': 'true',
@@ -131,8 +131,8 @@ export function CodeEditor({ initialCode, dark, onChange, apiRef }: CodeEditorPr
   useEffect(() => {
     const view = viewRef.current
     if (!view) return
-    view.dispatch({ effects: themeRef.current.reconfigure(highlighting(dark)) })
+    view.dispatch({ effects: themeRef.current.reconfigure(highlighting()) })
   }, [dark])
 
-  return <div ref={parentRef} className="h-full overflow-hidden" />
+  return <div ref={parentRef} className="h-full overflow-hidden" data-page-theme={dark ? 'dark' : 'light'} />
 }

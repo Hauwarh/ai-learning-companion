@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8"><title>6 Notebook code tab</title><style>
+@font-face{font-family:'Caveat';src:url('fonts/Caveat.ttf');font-weight:400 700}
+@font-face{font-family:'Patrick Hand';src:url('fonts/PatrickHand.ttf')}
+@font-face{font-family:'Archivo';src:url('file:///usr/share/fonts/truetype/sand-box/google/Archivo/Archivo-VariableFont_wdth,wght.ttf');font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:'Space Grotesk';src:url('file:///usr/share/fonts/truetype/sand-box/google/Space%20Grotesk/SpaceGrotesk-VariableFont_wght.ttf');font-weight:300 700}
+@font-face{font-family:'Nunito';src:url('file:///usr/share/fonts/truetype/sand-box/google/Nunito/Nunito-VariableFont_wght.ttf');font-weight:200 1000}
+@font-face{font-family:'Inter';src:url('file:///usr/share/fonts/truetype/sand-box/google/Inter/Inter-VariableFont_opsz,wght.ttf');font-weight:100 900}
+</style><style>*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden}
+body{position:relative}
+.i{width:22px;height:22px;flex:none}
+.screen{height:844px;display:flex;flex-direction:column}
+.main{flex:1;overflow:hidden}
+.tabbar{height:72px;flex:none;display:flex}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px}
+.header{height:60px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+
+@font-face{font-family:'Instrument Sans';src:url('fonts/InstrumentSans.ttf');font-weight:400 700}
+@font-face{font-family:'JetBrains Mono';src:url('file:///usr/share/fonts/truetype/sand-box/google/JetBrains%20Mono/JetBrainsMono-VariableFont_wght.ttf');font-weight:100 800}
+@font-face{font-family:'JetBrains Mono';src:url('file:///usr/share/fonts/truetype/sand-box/google/JetBrains%20Mono/JetBrainsMono-Italic-VariableFont_wght.ttf');font-weight:100 800;font-style:italic}
+body{font-family:'Instrument Sans','Inter',sans-serif;color:#1C2033;
+ background-color:#FCFCFA;
+ background-image:radial-gradient(#DDE3EE 1px,transparent 1.2px);
+ background-size:18px 18px;background-position:9px 9px}
+.screen{position:relative}
+.margin{position:absolute;top:0;bottom:0;left:22px;width:1px;background:rgba(226,120,140,.28);z-index:0}
+.header,.main,.tabbar{position:relative;z-index:1}
+.header{height:60px;padding:0 20px 0 30px;border-bottom:1px solid #E6E9F0;background:rgba(252,252,250,.6)}
+.tabbar{background:#fff;border-top:1px solid #E6E9F0;padding-bottom:6px}
+.tab{font-size:11px;font-weight:600;color:#626885;gap:3px}
+.tab.on{color:#232C6B;font-weight:700}
+.pill{width:50px;height:28px;display:grid;place-items:center;border-radius:14px;position:relative}
+.tab.on .pill{background:linear-gradient(transparent 30%,rgba(255,222,80,.85) 30%,rgba(255,222,80,.85) 92%,transparent 92%)}
+/* code theme */
+.code{font-family:'JetBrains Mono',monospace;background:#14213D;color:#E6EAF2;border-radius:14px;overflow:hidden;
+ box-shadow:0 1px 2px rgba(20,33,61,.12),0 8px 20px -10px rgba(20,33,61,.35)}
+.code .bar{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;background:#1B2A4A;border-bottom:1px solid #26375C}
+.code .bar .fn{display:flex;align-items:center;gap:8px;font-size:12px;color:#B9C4DC}
+.code .bar .fn .dot3{display:flex;gap:5px;margin-right:2px}
+.code .bar .fn .dot3 b{width:8px;height:8px;border-radius:50%;display:block}
+.code .acts{display:flex;gap:6px}
+.code .ib{height:28px;border-radius:8px;background:#24365C;color:#DCE3F2;display:flex;align-items:center;gap:5px;padding:0 8px;font-family:'Instrument Sans';font-size:12px;font-weight:600}
+.code .ib .i{width:15px;height:15px}
+pre.lines{margin:0;padding:12px 0 14px;font-size:12.5px;line-height:22px}
+.ln{display:flex;white-space:pre}
+.ln .n{width:36px;flex:none;text-align:right;padding-right:12px;color:#7C8DB3;user-select:none}
+.ln .c{flex:1;padding-right:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.k{color:#FFA8CF}.f{color:#FFD866}.s{color:#9BE3A6}.num{color:#86CEFB}.cm{color:#93A3C6;font-style:italic}.b{color:#7FE3DC}.o{color:#C5CEE3}.p{color:#AEB9D3}.v{color:#E6EAF2}
+
+.header{padding:0 20px 0 36px}
+.header h1{font-size:17.5px;font-weight:650;letter-spacing:-.2px;color:#1C2033}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:8px;background:#232C6B;color:#fff;display:grid;place-items:center}
+.logo svg{width:17px;height:17px}
+.main{padding:18px 20px 14px 36px;display:flex;flex-direction:column}
+.titlerow{display:flex;align-items:center;justify-content:space-between}
+.titlerow h2{font-size:26px;font-weight:650;letter-spacing:-.5px;color:#171B2E}
+.status{display:flex;align-items:center;gap:6px;background:#DDF3DF;color:#1B6533;border:1px solid #BFE6C6;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:650}
+.status b{width:7px;height:7px;border-radius:50%;background:#2E9B4F;display:block}
+.sub{font-size:13.5px;color:#4A5070;margin-top:3px}
+.code{margin-top:14px;display:flex;flex-direction:column}
+pre.lines{flex:1}
+.runrow{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.scratch{font-size:13px;color:#4A5070;display:flex;align-items:center;gap:6px}
+.scratch .fn{font-family:'JetBrains Mono';font-size:12.5px;color:#232C6B;background:#fff;border:1px solid #E1E4EE;border-radius:8px;padding:5px 9px;display:flex;align-items:center;gap:5px}
+.scratch .fn .i{width:14px;height:14px}
+.run{font-family:inherit;font-size:15px;font-weight:650;background:#232C6B;color:#fff;border:none;border-radius:11px;padding:11px 20px;display:flex;align-items:center;gap:7px}
+.run .i{width:16px;height:16px;fill:#fff}
+.out{margin-top:16px;background:#fff;border:1px solid #E6E3D6;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(30,34,60,.05);position:relative}
+.out .oh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px dashed #D9DDEA}
+.out .oh .l{font-size:12px;font-weight:650;letter-spacing:1.1px;text-transform:uppercase;color:#5B6180}
+.out .oh .r{font-size:12px;font-weight:650;color:#1B6533;background:#DDF3DF;border-radius:999px;padding:2px 8px}
+.out .ob{padding:12px 16px 14px;font-family:'JetBrains Mono';font-size:13.5px;line-height:26px;color:#1C2033;
+ background-image:repeating-linear-gradient(transparent 0 25px,#E6EDF7 25px 26px);background-position:0 12px;min-height:118px}
+.out .ob .pmt{color:#8A90AA;margin-right:8px}
+.out .note{position:absolute;right:14px;bottom:10px;font-family:'Caveat';font-weight:600;font-size:20px;color:#2B3A8F;transform:rotate(-3deg)}
+.keys{margin-top:auto;display:flex;gap:6px;justify-content:space-between;padding-top:14px}
+.key{flex:1;height:36px;border-radius:9px;background:#fff;border:1px solid #E1E4EE;display:grid;place-items:center;font-family:'JetBrains Mono';font-size:14px;color:#232C6B;box-shadow:0 1px 0 #E1E4EE}
+.key.tab{font-family:'Instrument Sans';font-size:13px;font-weight:650}
+</style></head><body><div class="screen"><div class="margin"></div>
+<header class="header"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></div><h1>Learn Companion</h1></div><div class="gear" style="width:38px;height:38px;display:grid;place-items:center;color:#3A4060"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg></div></header>
+<main class="main">
+ <div class="titlerow"><h2>Code</h2><div class="status"><b></b>Python ready</div></div>
+ <div class="sub">Your scratchpad. Try things out, nothing breaks.</div>
+ <div class="code" style="height:262px">
+  <div class="bar"><div class="fn"><span class="dot3"><b style="background:#FFD866"></b><b style="background:#FFA8CF"></b><b style="background:#9BE3A6"></b></span>scratchpad.py</div><div class="acts"><div class="ib"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>Copy</div></div></div>
+  <pre class="lines"><div class="ln"><span class="n">1</span><span class="c"><span class="v">fares</span><span class="o"> = </span><span class="p">[</span><span class="num">3500</span><span class="p">, </span><span class="num">4200</span><span class="p">, </span><span class="num">2800</span><span class="p">]</span></span></div><div class="ln"><span class="n">2</span><span class="c"><span class="cm"># average fare in naira</span></span></div><div class="ln"><span class="n">3</span><span class="c"><span class="k">def</span><span class="v"> </span><span class="f">average</span><span class="p">(</span><span class="v">values</span><span class="p">):</span></span></div><div class="ln"><span class="n">4</span><span class="c"><span class="k">    return</span><span class="v"> </span><span class="b">sum</span><span class="p">(</span><span class="v">values</span><span class="p">) </span><span class="o">/</span><span class="v"> </span><span class="b">len</span><span class="p">(</span><span class="v">values</span><span class="p">)</span></span></div><div class="ln"><span class="n">5</span><span class="c"><span class="b">print</span><span class="p">(</span><span class="s">f&quot;Average: {</span><span class="f">average</span><span class="p">(</span><span class="v">fares</span><span class="p">)</span><span class="s">}&quot;</span><span class="p">)</span></span></div><div class="ln"><span class="n">6</span><span class="c"></span></div><div class="ln"><span class="n">7</span><span class="c"></span></div><div class="ln"><span class="n">8</span><span class="c"></span></div></pre>
+ </div>
+ <div class="runrow"><div class="scratch"><span class="fn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" /></svg>Scratchpad <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></div><button class="run"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>Run</button></div>
+ <section class="out"><div class="oh"><span class="l">Output</span><span class="r">Ran in 0.2s</span></div>
+  <div class="ob"><span class="pmt">&gt;&gt;&gt;</span>Average: 3500.0</div>
+  <div class="note">nice!</div></section>
+ <div class="keys"><div class="key tab">Tab</div><div class="key">:</div><div class="key">(</div><div class="key">)</div><div class="key">[</div><div class="key">]</div><div class="key">{</div><div class="key">}</div></div>
+</main>
+<nav class="tabbar"><div class="tab "><div class="pill"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></div>Home</div><div class="tab "><div class="pill"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /><path d="M15 5.764v15" /><path d="M9 3.236v15" /></svg></div>Roadmap</div><div class="tab on"><div class="pill"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" /></svg></div>Code</div><div class="tab "><div class="pill"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" /></svg></div>Resources</div><div class="tab "><div class="pill"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="m19 9-5 5-4-4-3 3" /></svg></div>Progress</div></nav>
+</div></body></html>

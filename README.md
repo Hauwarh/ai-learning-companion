@@ -7,6 +7,8 @@ There is no backend. The AI tutor keeps your question and does not answer yet (t
 
 If you are learning how this was built, start with [LEARNING_NOTES.md](LEARNING_NOTES.md).
 
+Picking this project up, or handing it to another AI? Start with [HANDOFF.md](HANDOFF.md).
+
 ## What's in V0.3
 
 - **Coloured Python** in lessons, using the same highlighter as the Code tab, with icon buttons to copy a sample or open it in the scratchpad.

@@ -4,8 +4,8 @@ This guide lets anyone (Hauwa, or any AI coding assistant such as Cursor, ChatGP
 
 - **Live app:** https://hauwarh.github.io/ai-learning-companion/
 - **Repo:** https://github.com/Hauwarh/ai-learning-companion
-- **Current version:** V0.3.1 (shown in Settings inside the app)
-- **Next step:** V0.4, the AI tutor
+- **Current version:** V1.0 is built on the branch `feat/v1.0-mvp` (stacked on the V0.6 and V0.5 branches) and is waiting for Hauwa's review. The live site is still **V0.4** until she approves.
+- **Next step:** Hauwa reviews the V0.5, V0.6 and V1.0 pull requests. Then the **Render backend setup** (see "What remains" in section 7), so the tutor can answer on the live site.
 - **Owner:** Hauwa Ibrahim (GitHub: Hauwarh), a university student in Kano, Nigeria, working from an Android phone
 
 ---
@@ -60,11 +60,11 @@ PRD v1.2 in brief (the PRD file itself is not stored in this repo, so Hauwa shou
 | Routing | React Router 7, `basename` = Vite base `/ai-learning-companion/` |
 | Installable app | PWA through `vite-plugin-pwa` with `registerType: 'autoUpdate'`. The app shows a "tap to reload" toast when a new version is ready |
 | Deep links on GitHub Pages | `npm run build` copies `dist/index.html` to `dist/404.html`, so opening e.g. `/roadmap` directly works |
-| Saved progress | `localStorage`, key `ai-learning-companion:v1`, **save format version 4**. Versions 1 to 3 are still read and upgraded (see `migrateState` in `src/store/storage.ts`) |
+| Saved progress | `localStorage`, key `ai-learning-companion:v1`, **save format version 7** (was 4 at V0.3.1). Versions 1 to 3 are still read and upgraded (see `migrateState` in `src/store/storage.ts`) |
 | Backup and restore | Buttons on the Progress screen download and load a JSON file |
 | Python in the browser | Pyodide (Python compiled to WebAssembly) in a **Web Worker** (`public/pyodide-worker.js`), loaded from the jsDelivr CDN only when the Code tab opens. Editor is CodeMirror 6 with a Lezer Python highlighter |
 | Fonts | Self-hosted through `@fontsource` packages (Instrument Sans, JetBrains Mono, Caveat) |
-| Backend | **None yet.** V0.4 adds a small FastAPI service |
+| Backend | Small FastAPI service in `backend/` (V0.4), with diagram (V0.5) and grading (V0.6) routes. Meant for Render; not set up yet |
 | Hosting | GitHub Pages, served from the `gh-pages` branch |
 
 How data flows today: the curriculum lives in TypeScript files (`src/data/`). Screens read it. The store (`src/store/appStore.tsx`) holds the learner's state, and saves it to localStorage on every change. Percentages and "next lesson" are **counted from completed lesson ids** when a screen draws, not stored.
@@ -167,11 +167,15 @@ Hauwa chose this look on purpose. She said an earlier cream-and-teal guide "look
 | **V0.2** | #1 | Real learning path: modules 1 to 4 with topics and lessons, My Roadmap (progress, expandable topics, prerequisites, recommended next lesson), the lesson page `/lesson/:id`, Dashboard driven by that data (Continue Learning, today's plan, progress bars, day streak), and the save format moved to version 2. A question typed on the Dashboard is kept for the Tutor page. |
 | **V0.2 add-on** | #2 | **Code tab**: Python runs on the phone with Pyodide in a web worker (NumPy, pandas, scikit-learn, Matplotlib load on demand). CodeMirror editor, symbol keys, Stop button, 15 second run limit. "Try it in the code session" on lessons with exercises. Save format 3 stores code. |
 | **V0.3** | #3 | Coloured lesson code with copy and open-in-scratchpad buttons. YouTube stays a thumbnail until tapped, then plays through youtube-nocookie.com (with an Open on YouTube link). **My notes** and **Code along** under each video. Resources screen with search and filters (module, category, difficulty), plus Saved and Done marks. Real My Progress counts, streak, days studied, and "Revise this" flags. Settings with version, build date and Check for updates. Save format 4. |
+| **V0.4** | #5 | AI tutor chat with four levels, Explain simply and Ask the tutor on lessons, video summaries, FastAPI backend in `backend/`, save format 5. Live. The backend is not on Render yet, so the live tutor shows its "waking up" message. |
+| **V0.5** | #6 | Visual learning: lesson diagrams (Mermaid flowcharts, SVG graphs, neural network), tutor Draw it buttons, `/api/diagram`, save format 6. Built, awaiting review. |
+| **V0.6** | #7 | Lesson and module quizzes with explained feedback, save format 7, analytics and weak topics, revision suggestions, session reflection, module projects. Built, awaiting review. |
+| **V1.0** | (stacked on #7) | Dashboard links to tutor, quizzes, progress and reflection; Vitest unit tests; Playwright phone smoke test; docs. Built, awaiting review. |
 | **V0.3.1** | #4 | The refined study-notebook redesign (section 5), self-hosted fonts, a navy code theme, wrapping code lines, the 7-day streak markers, and Light/Dark/Match device in Settings. No behaviour or save-format changes. |
 
 PRs are at https://github.com/Hauwarh/ai-learning-companion/pulls?q=is%3Apr. Each PR description lists what was checked.
 
-**Currently a placeholder:** `src/pages/Tutor.tsx` only saves the question the learner typed (`pendingQuestion` in the store). V0.4 replaces it.
+
 
 ## 7. What is left (step by step)
 
@@ -259,6 +263,20 @@ Steps:
 
 **Acceptance criteria:** all earlier acceptance criteria still hold, tests pass, nothing is broken on a phone, the live site and backend work, and Hauwa has used it for a real study session and approved it.
 
+### Status after building V0.5 to V1.0 (17 December 2026)
+
+**Done (built, in pull requests, waiting for Hauwa's screenshots review):**
+- V0.5 visual learning, V0.6 quizzes and analytics, V1.0 integration and tests. See the table in section 6.
+- Save format is version 7. Versions 1 to 6 still restore.
+- Tests: `npm test` (Vitest) and, after `npm run build`, `npm run test:e2e` (Playwright phone smoke test, including offline).
+
+**What remains:**
+1. **Render backend setup.** Hauwa has signed up to Render. Steps are in `backend/README.md` ("Put it online on Render"): New > Blueprint, pick this repo, paste `GEMINI_API_KEY` on Render's page, deploy, then check `<address>/api/health` says `"ready": true`. If the address is not `https://ai-learning-companion-api.onrender.com`, set `VITE_API_URL` at build time or change the default in `src/lib/api.ts`. `backend/requirements.txt` now includes `httpx`, which the first Render deploy needed. New backend routes since V0.4: `/api/diagram` and `/api/grade`.
+2. Hauwa's yes on each pull request, then merge in order (V0.5, then V0.6, then V1.0) and deploy.
+3. Check the live site and the backend end to end from her phone, with and without the VPN.
+4. Ask Hauwa whether to fill in modules 5 to 11 (Deep Learning onwards). The MVP only needs the foundation.
+5. Optional ideas from PRD section 12 for after the MVP: spaced repetition, research-paper analysis, project mentorship. Also AI image generation for illustrations, which V0.5 skipped.
+
 ## 8. Known issues and safety notes
 
 - **Her network blocks github.io** (and possibly other sites) without a VPN. After each deploy she opens the app once with the VPN on so the new version installs. Moving the frontend to Netlify, Cloudflare Pages or Vercel (V0.4 step 7) may remove this problem. Test from her network before switching.
@@ -284,7 +302,7 @@ Live app: https://hauwarh.github.io/ai-learning-companion/ (currently V0.3.1)
 First read HANDOFF.md at the root of the repo (raw link:
 https://raw.githubusercontent.com/Hauwarh/ai-learning-companion/main/HANDOFF.md), then README.md and LEARNING_NOTES.md.
 
-Continue from V0.4 (the AI tutor and simplified explanations, with a small FastAPI backend that calls the Gemini API, plus AI video summaries). Follow the V0.4 plan and acceptance criteria in HANDOFF.md section 7.
+Continue from the next unfinished step in section 7 (the Render backend setup, unless the versions above are not yet merged). The original next step was V0.4, the AI tutor and simplified explanations, with a small FastAPI backend that calls the Gemini API, plus AI video summaries). Follow the V0.4 plan and acceptance criteria in HANDOFF.md section 7.
 
 Rules:
 - Work in a new branch and open a pull request. Do not push app changes straight to main and do not deploy until Hauwa has approved.

@@ -258,3 +258,19 @@ Each of modules 1 to 4 has one beginner **project** with steps, a checklist, and
 
 ### More Python exercises
 Three new exercises were added (classes, dictionaries, filling missing values), so there are 11.
+
+
+## What V1.0 adds: joining it all up and testing it
+
+V1.0 does not add a big new feature. It connects what is already there and checks that it works.
+
+### One connected app
+The Dashboard now has a **Practise and review** card with shortcuts to the AI Tutor, the quiz for your next lesson, My Progress and the Session reflection. If something is worth revising, it shows a **Revise next** suggestion. Lessons link to their quiz and reflection, the roadmap links to module quizzes and projects, and quiz results link back to progress.
+
+### Automated tests
+An **automated test** is a small program that checks another program. If a later change breaks something, the test fails and tells you.
+- **Vitest** runs unit tests: small checks of single functions. They check that saves from every older version (1 to 7) still restore, that progress is counted correctly, that every lesson has quiz questions, that answers are marked correctly, and that broken diagram specs are rejected. Run them with `npm test`.
+- **Playwright** drives a real browser. The smoke test opens every screen at phone widths (390 and 360), checks there is no sideways scrolling, answers a quiz, checks the tutor fails calmly when the server is off, and checks the app opens offline. Run `npm run build` then `npm run test:e2e`.
+
+### Safety check
+The Gemini key is only ever on the server. The built app files and the repository were checked and do not contain it.

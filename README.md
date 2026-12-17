@@ -1,4 +1,4 @@
-# AI Learning Companion (V0.6)
+# AI Learning Companion (V1.0)
 
 A personal, phone-friendly web app for learning AI and machine learning, one day at a time.
 V0.3 colours lesson code, plays a YouTube link only after you tap it, and replaces the
@@ -10,6 +10,12 @@ If you are learning how this was built, start with [LEARNING_NOTES.md](LEARNING_
 Picking this project up, or handing it to another AI? Start with [HANDOFF.md](HANDOFF.md).
 
 V0.5 adds visual learning: diagrams and graphs in lessons, and "Draw it" buttons in the tutor.
+
+## What's in V1.0
+
+- Dashboard **Practise and review** shortcuts (tutor, next lesson quiz, progress, reflection) and a Revise next suggestion.
+- Tests: `npm test` (Vitest) and `npm run build && npm run test:e2e` (Playwright phone smoke test).
+- The tutor, diagrams, quizzes and progress work together. The one remaining setup step is putting the backend on Render (see [backend/README.md](backend/README.md)).
 
 ## What's in V0.6
 
@@ -43,7 +49,7 @@ The backend address can be set at build time with `VITE_API_URL`. Without a back
 - **YouTube inside the lesson**: a thumbnail until you tap, then a player from youtube-nocookie.com, plus an Open on YouTube link if the embed cannot load.
 - **My notes** and **Code along** under each video, closed until you open one. Notes and code-along text are in the backup file.
 - **Resources**: search, and filters for module, category (video, article, docs, course, book, repo, Kaggle), and difficulty. Each link can be Saved or Done.
-- **My Progress**: lessons, topics, bars, days studied, streak, resources done, notes, and lessons flagged Revise this. Assessment scores wait for V0.6.
+- **My Progress**: lessons, topics, bars, days studied, streak, resources done, notes, and lessons flagged Revise this. Assessment scores arrived in V0.6.
 - **Settings**: version V0.3 with the build date and short git id, and Check for updates. A toast appears when a new version is ready.
 
 ## What's in V0.2

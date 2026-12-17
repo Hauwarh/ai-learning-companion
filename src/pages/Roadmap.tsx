@@ -1,3 +1,4 @@
+import { projectForModule } from '../data/projects'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../store/storeContext'
@@ -123,6 +124,23 @@ export function Roadmap() {
                     value={modulePercent(module, state.completedLessons)}
                     barColor={moduleAccent(module.id).bar}
                   />
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Link
+                    to={'/quiz/module/' + module.id}
+                    className="inline-flex min-h-11 items-center rounded-[10px] border border-line px-3 text-[14px] font-semibold text-brand-ink hover:bg-brand-soft"
+                  >
+                    Module quiz
+                  </Link>
+                  {projectForModule(module.id) && (
+                    <Link
+                      to={'/project/' + projectForModule(module.id)!.id}
+                      className="inline-flex min-h-11 items-center rounded-[10px] border border-line px-3 text-[14px] font-semibold text-brand-ink hover:bg-brand-soft"
+                    >
+                      Project{state.projects[projectForModule(module.id)!.id]?.done ? ' · done' : ''}
+                    </Link>
+                  )}
                 </div>
 
                 {open && (

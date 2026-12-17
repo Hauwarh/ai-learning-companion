@@ -21,6 +21,9 @@ import {
   type TutorLevel,
   type VideoSummary,
   type SavedVisual,
+  type Attempt,
+  type ProjectProgress,
+  MAX_ATTEMPTS,
   type ThemePreference,
 } from './storage'
 
@@ -182,6 +185,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setState((current) => ({ ...current, savedVisuals: current.savedVisuals.filter((item) => item.id !== id) }))
   }, [])
 
+  const addAttempt = useCallback((attempt: Attempt) => {
+    setState((current) => withStudyDay({ ...current, attempts: [...current.attempts, attempt].slice(-MAX_ATTEMPTS) }))
+  }, [])
+
+  const markExerciseDone = useCallback((lessonId: string) => {
+    if (!/^[a-z0-9_-]{1,64}$/.test(lessonId)) return
+    setState((current) =>
+      current.exercisesDone[lessonId] ? current : { ...current, exercisesDone: { ...current.exercisesDone, [lessonId]: true } },
+    )
+  }, [])
+
+  const setProject = useCallback((id: string, change: Partial<ProjectProgress>) => {
+    if (!/^[a-z0-9_-]{1,64}$/.test(id)) return
+    setState((current) => {
+      const prev = current.projects[id] ?? { checks: {}, link: '', done: false }
+      const next: ProjectProgress = { ...prev, ...change }
+      if (change.link !== undefined) next.link = change.link.trim().slice(0, 500)
+      return { ...current, projects: { ...current.projects, [id]: next } }
+    })
+  }, [])
+
   const replaceState = useCallback((next: AppState) => {
     const migrated = migrateState(next)
     if (migrated) setState(migrated)
@@ -209,6 +233,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setVideoSummary,
       saveVisual,
       removeSavedVisual,
+      addAttempt,
+      markExerciseDone,
+      setProject,
       replaceState,
       resetAll,
     }),
@@ -231,6 +258,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setVideoSummary,
       saveVisual,
       removeSavedVisual,
+      addAttempt,
+      markExerciseDone,
+      setProject,
       replaceState,
       resetAll,
     ],

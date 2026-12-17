@@ -1,3 +1,5 @@
+import { questionsForLesson } from '../data/quizzes'
+import { lessonScores } from '../lib/assessment'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useStore } from '../store/storeContext'
@@ -44,6 +46,7 @@ export function Lesson() {
   const done = Boolean(state.completedLessons[lesson.id])
   const revise = Boolean(state.reviseLessons[lesson.id])
   const exercise = exerciseByLessonId(lesson.id)
+  const bestScore = lessonScores(state).get(lesson.id)?.best ?? null
   const topicPrereqs = topic.prerequisiteIds.map((topicId) => topicTitle(topicId))
   const modulePrereqs = module.prerequisiteIds.map((moduleId) => moduleTitle(moduleId))
 
@@ -216,6 +219,24 @@ export function Lesson() {
           ),
         )}
       </section>
+
+      {questionsForLesson(lesson.id).length > 0 && (
+        <section aria-labelledby="quiz" className="paper p-4">
+          <h2 id="quiz" className="kicker">Check your understanding</h2>
+          <p className="mt-2 text-[15px] text-muted">
+            A short quiz with {questionsForLesson(lesson.id).length} questions. Every answer comes with an explanation.
+            {bestScore !== null && <span className="font-semibold text-ink"> Best score: {bestScore}%.</span>}
+          </p>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <Link to={'/quiz/lesson/' + lesson.id} className="inline-flex h-12 items-center justify-center rounded-[10px] bg-brand px-5 text-[15px] font-[650] text-white">
+              {bestScore !== null ? 'Try the quiz again' : 'Take the quiz'}
+            </Link>
+            <Link to={'/reflect/' + lesson.id} className="inline-flex h-12 items-center justify-center rounded-[10px] border border-line bg-surface px-4 text-[15px] font-[650] text-brand-ink">
+              Session reflection
+            </Link>
+          </div>
+        </section>
+      )}
 
       <button
         type="button"

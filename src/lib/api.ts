@@ -168,3 +168,18 @@ export async function requestDiagram(request: DiagramRequest, signal?: AbortSign
   const visual = 'visual' in data ? validateVisual(data.visual) : null
   return { explanation, visual }
 }
+
+export interface GradeRequest {
+  question: string
+  answer: string
+  model_answer: string
+  key_points: string[]
+}
+
+/** Asks the tutor to give feedback on an "explain in your own words" answer (V0.6). */
+export async function gradeExplanation(request: GradeRequest, signal?: AbortSignal): Promise<string> {
+  const response = await post('/api/grade', request, signal, 75_000)
+  const data: unknown = await response.json()
+  if (typeof data === 'object' && data !== null && 'feedback' in data && typeof data.feedback === 'string') return data.feedback
+  throw new ApiError('server', 'The feedback came back in a shape the app did not expect.')
+}

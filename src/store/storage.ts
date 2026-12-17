@@ -12,6 +12,8 @@ import { validateVisual, type Visual } from '../visual/spec'
  * should use as context, and cached AI video summaries.
  * Version 6 adds an optional visual (diagram, graph, network or summary cards) on a
  * tutor message, and the visuals saved to a lesson.
+ * Version 7 adds assessment records (quiz attempts), finished Python exercises,
+ * and project checklists with a link to her own work.
  * Old saves are still read: see migrateState.
  */
 export const STORAGE_KEY = 'ai-learning-companion:v1'
@@ -66,9 +68,36 @@ export interface SavedVisual {
 
 export const MAX_SAVED_VISUALS = 40
 
+/** V0.6: one answered question inside an attempt. */
+export interface AnswerResult {
+  questionId: string
+  lessonId: string
+  correct: boolean
+}
+
+/** V0.6: one finished quiz. quizId is "lesson:<id>" or "module:<id>". */
+export interface Attempt {
+  id: string
+  quizId: string
+  score: number
+  total: number
+  /** ISO time the quiz was finished. */
+  at: string
+  results: AnswerResult[]
+}
+
+export const MAX_ATTEMPTS = 300
+
+/** V0.6: progress on one module project. */
+export interface ProjectProgress {
+  checks: Record<string, boolean>
+  link: string
+  done: boolean
+}
+
 export interface AppState {
   /** Bumped when the saved shape changes. */
-  version: 6
+  version: 7
   name: string
   /** Plan item id -> done? Ids look like "py-refresh:read". */
   planDone: Record<string, boolean>
@@ -103,10 +132,16 @@ export interface AppState {
   videoSummaries: Record<string, VideoSummary>
   /** Visuals saved from the tutor, oldest first. */
   savedVisuals: SavedVisual[]
+  /** Quiz attempts, oldest first. */
+  attempts: Attempt[]
+  /** Lesson id of each Python exercise whose check passed. */
+  exercisesDone: Record<string, boolean>
+  /** Project id -> checklist and link. */
+  projects: Record<string, ProjectProgress>
 }
 
 export const defaultState: AppState = {
-  version: 6,
+  version: 7,
   name: '',
   planDone: {},
   completedLessons: {},
@@ -125,6 +160,9 @@ export const defaultState: AppState = {
   tutorLessonId: '',
   videoSummaries: {},
   savedVisuals: [],
+  attempts: [],
+  exercisesDone: {},
+  projects: {},
 }
 
 const ID_RE = /^[a-z0-9_-]{1,64}$/
@@ -234,6 +272,41 @@ function savedVisualList(value: unknown): SavedVisual[] {
   return out.slice(-MAX_SAVED_VISUALS)
 }
 
+function attemptList(value: unknown): Attempt[] {
+  if (!Array.isArray(value)) return []
+  const out: Attempt[] = []
+  for (const item of value) {
+    if (!isRecord(item) || typeof item.quizId !== 'string' || !/^(lesson|module):[a-z0-9_-]{1,64}$/.test(item.quizId)) continue
+    const results: AnswerResult[] = []
+    if (Array.isArray(item.results)) {
+      for (const r of item.results.slice(0, 40)) {
+        if (!isRecord(r) || typeof r.questionId !== 'string' || typeof r.lessonId !== 'string') continue
+        if (!ID_RE.test(r.questionId) || !ID_RE.test(r.lessonId)) continue
+        results.push({ questionId: r.questionId, lessonId: r.lessonId, correct: r.correct === true })
+      }
+    }
+    const total = typeof item.total === 'number' && item.total > 0 ? Math.min(Math.floor(item.total), 40) : results.length
+    const score =
+      typeof item.score === 'number' && item.score >= 0 ? Math.min(item.score, total) : results.filter((r) => r.correct).length
+    if (total === 0) continue
+    const id = typeof item.id === 'string' && item.id.length > 0 && item.id.length <= 64 ? item.id : 'a' + out.length
+    out.push({ id, quizId: item.quizId, score, total, at: isoOrNow(item.at), results })
+  }
+  return out.slice(-MAX_ATTEMPTS)
+}
+
+function projectMap(value: unknown): Record<string, ProjectProgress> {
+  if (!isRecord(value)) return {}
+  const out: Record<string, ProjectProgress> = {}
+  for (const [key, item] of Object.entries(value)) {
+    if (!ID_RE.test(key) || !isRecord(item)) continue
+    const link = typeof item.link === 'string' && /^https?:\/\//i.test(item.link.trim()) ? item.link.trim().slice(0, 500) : ''
+    out[key] = { checks: boolMap(item.checks), link, done: item.done === true }
+    if (Object.keys(out).length >= 30) break
+  }
+  return out
+}
+
 function dateList(value: unknown): string[] {
   if (!Array.isArray(value)) return []
   const seen = new Set<string>()
@@ -245,14 +318,14 @@ function dateList(value: unknown): string[] {
 }
 
 /**
- * Turn saved JSON (v1 through v5, or the current v6) into the current shape.
+ * Turn saved JSON (v1 through v6, or the current v7) into the current shape.
  * Returns null when the data is not a save from this app.
  * v1's moduleProgress percentages are dropped on purpose.
  */
 export function migrateState(value: unknown): AppState | null {
   if (!isRecord(value)) return null
   const v = value.version
-  if (v !== 1 && v !== 2 && v !== 3 && v !== 4 && v !== 5 && v !== 6) return null
+  if (v !== 1 && v !== 2 && v !== 3 && v !== 4 && v !== 5 && v !== 6 && v !== 7) return null
   if (typeof value.name !== 'string') return null
   if (!isRecord(value.planDone)) return null
   // v1 always stored moduleProgress. Reject files that are missing it so a
@@ -271,7 +344,7 @@ export function migrateState(value: unknown): AppState | null {
   if (studyDates.length === 0 && lastActiveDate) studyDates = [lastActiveDate]
 
   return {
-    version: 6,
+    version: 7,
     name: value.name,
     planDone: boolMap(value.planDone),
     completedLessons: boolMap(value.completedLessons),
@@ -292,6 +365,10 @@ export function migrateState(value: unknown): AppState | null {
     videoSummaries: summaryMap(value.videoSummaries),
     // v1–v5 had no saved visuals.
     savedVisuals: savedVisualList(value.savedVisuals),
+    // v1–v6 had no assessments.
+    attempts: attemptList(value.attempts),
+    exercisesDone: boolMap(value.exercisesDone),
+    projects: projectMap(value.projects),
   }
 }
 

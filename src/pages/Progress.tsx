@@ -7,6 +7,17 @@ import { ProgressBar } from '../components/ProgressBar'
 import { DownloadIcon, UploadIcon } from '../components/icons'
 import { moduleAccent } from '../components/moduleAccent'
 import { WeekStreak } from '../components/WeekStreak'
+import { lessonById, moduleById } from '../data/curriculum'
+import { exercises } from '../data/exercises'
+import { projects } from '../data/projects'
+import { localDateISO } from '../store/storage'
+import {
+  overallQuizScore,
+  repeatedMistakes,
+  revisionRecommendations,
+  strongTopics,
+  weakTopics,
+} from '../lib/assessment'
 
 export function Progress() {
   const { state, setName, replaceState } = useStore()
@@ -21,6 +32,15 @@ export function Progress() {
   const overallPct = overall.total === 0 ? 0 : Math.round((overall.done / overall.total) * 100)
   const notesWritten = Object.values(state.videoNotes).filter((note) => note.text.trim()).length
   const resourcesDone = Object.values(state.resourceMarks).filter((mark) => mark === 'done').length
+  const quizOverall = overallQuizScore(state)
+  const recent = state.attempts.slice(-10)
+  const weak = weakTopics(state).slice(0, 5)
+  const strong = strongTopics(state).slice(0, 5)
+  const repeated = repeatedMistakes(state).slice(0, 3)
+  const recs = revisionRecommendations(state, localDateISO())
+  const exercisesDone = Object.keys(state.exercisesDone).length
+  const projectsDone = projects.filter((p) => state.projects[p.id]?.done).length
+
   const revision = lessonPath.filter((ref) => state.reviseLessons[ref.lesson.id])
 
   function backup() {
@@ -114,16 +134,122 @@ export function Progress() {
         )}
       </section>
 
-      <section aria-labelledby="assessments" className="rounded-[14px] border border-dashed border-line bg-surface/80 p-4 text-center sm:p-5">
+      <section aria-labelledby="assessments" className="paper p-4 sm:p-5">
         <h2 id="assessments" className="kicker">
           Assessment results
         </h2>
-        <span className="mt-3 inline-block rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
-          Coming in V0.6
-        </span>
-        <p className="mx-auto mt-3 max-w-md text-[15px] text-muted">
-          Quiz scores will show up here once assessments exist. Nothing is graded yet.
+        {state.attempts.length === 0 ? (
+          <p className="mt-2 text-[15px] text-muted">
+            No quizzes taken yet. Open a lesson and tap <span className="font-semibold text-ink">Take the quiz</span>, or try a module quiz on the roadmap.
+          </p>
+        ) : (
+          <>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              <Stat label="Quizzes" value={String(state.attempts.length)} />
+              <Stat label="Average" value={quizOverall ? quizOverall.pct + '%' : '–'} />
+              <Stat label="Exercises" value={exercisesDone + ' of ' + exercises.length} />
+            </div>
+            <h3 className="mt-4 text-[14px] font-[650] text-heading">Scores over time</h3>
+            <ol className="mt-2 flex h-28 items-end gap-1.5" aria-label="Quiz scores over time, oldest first">
+              {recent.map((a) => {
+                const pct = a.total ? Math.round((a.score / a.total) * 100) : 0
+                return (
+                  <li key={a.id} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1" title={quizName(a.quizId) + ': ' + pct + '%'}>
+                    <span className="text-[11px] text-muted">{pct}</span>
+                    <span
+                      className="w-full max-w-8 rounded-t-md"
+                      style={{ height: Math.max(4, pct * 0.8) + 'px', background: pct >= 70 ? 'var(--viz-3)' : 'var(--viz-2)' }}
+                    />
+                  </li>
+                )
+              })}
+            </ol>
+            <p className="mt-1 text-[12.5px] text-muted">
+              Last {recent.length} {recent.length === 1 ? 'quiz' : 'quizzes'}, oldest first. Green means 70% or more.
+            </p>
+            <ul className="mt-3 space-y-1.5">
+              {[...state.attempts].reverse().slice(0, 5).map((a) => (
+                <li key={a.id} className="flex items-center justify-between gap-3 text-[14.5px]">
+                  <span className="min-w-0 truncate">{quizName(a.quizId)}</span>
+                  <span className="shrink-0 text-muted">
+                    {a.score}/{a.total} · {new Date(a.at).toLocaleDateString()}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="mt-3 text-[14px] text-muted">
+          Python exercises passed: {exercisesDone} of {exercises.length}. Projects done: {projectsDone} of {projects.length}.
         </p>
+      </section>
+
+      <section aria-labelledby="topics" className="paper p-4 sm:p-5">
+        <h2 id="topics" className="kicker">
+          Strong and weak topics
+        </h2>
+        {weak.length === 0 && strong.length === 0 ? (
+          <p className="mt-2 text-[15px] text-muted">Take a few quizzes and your strong and weak topics will show here.</p>
+        ) : (
+          <div className="mt-3 space-y-3">
+            {weak.length > 0 && (
+              <div>
+                <h3 className="text-[14px] font-[650] text-heading">Needs practice</h3>
+                <ul className="mt-1.5 space-y-1.5">
+                  {weak.map((t) => (
+                    <li key={t.lessonId}>
+                      <Link to={'/quiz/lesson/' + t.lessonId} className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-accent-soft px-3">
+                        <span className="min-w-0 font-medium">{t.title}</span>
+                        <span className="shrink-0 text-[13px] text-muted">{t.pct}%</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {strong.length > 0 && (
+              <div>
+                <h3 className="text-[14px] font-[650] text-heading">Strong</h3>
+                <ul className="mt-1.5 space-y-1.5">
+                  {strong.map((t) => (
+                    <li key={t.lessonId} className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-[#E3F5E8] px-3 dark:bg-[#1f3a2a]">
+                      <span className="min-w-0 font-medium">{t.title}</span>
+                      <span className="shrink-0 text-[13px] text-muted">{t.pct}%</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+        {repeated.length > 0 && (
+          <p className="mt-3 text-[14px] text-muted">
+            Repeated mistakes in: {repeated.map((t) => t.title).join(', ')}. Extra practice on these will help most.
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="recommended" className="paper p-4 sm:p-5">
+        <h2 id="recommended" className="kicker">
+          Recommended revision
+        </h2>
+        {recs.length === 0 ? (
+          <p className="mt-2 text-[15px] text-muted">Nothing to revise right now. Keep going with the next lesson.</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {recs.map((item) => (
+              <li key={item.lessonId}>
+                <Link to={'/lesson/' + item.lessonId} className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2">
+                  <span className="min-w-0 font-medium leading-snug">{item.title}</span>
+                  <span className="shrink-0 text-[13px] text-muted">{item.reason}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link to="/reflect" className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand-ink underline-offset-2 hover:underline">
+          Open session reflection
+        </Link>
       </section>
 
       <section aria-labelledby="learner" className="paper p-4 sm:p-5">
@@ -222,4 +348,10 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="mt-1 text-lg font-semibold leading-tight">{value}</p>
     </div>
   )
+}
+
+function quizName(quizId: string): string {
+  const [kind, id] = quizId.split(':')
+  if (kind === 'module') return (moduleById(id)?.shortTitle ?? id) + ' module quiz'
+  return lessonById(id)?.lesson.title ?? id
 }

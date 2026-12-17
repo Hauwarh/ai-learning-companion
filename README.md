@@ -1,4 +1,4 @@
-# AI Learning Companion (V0.5)
+# AI Learning Companion (V0.6)
 
 A personal, phone-friendly web app for learning AI and machine learning, one day at a time.
 V0.3 colours lesson code, plays a YouTube link only after you tap it, and replaces the
@@ -10,6 +10,14 @@ If you are learning how this was built, start with [LEARNING_NOTES.md](LEARNING_
 Picking this project up, or handing it to another AI? Start with [HANDOFF.md](HANDOFF.md).
 
 V0.5 adds visual learning: diagrams and graphs in lessons, and "Draw it" buttons in the tutor.
+
+## What's in V0.6
+
+- **Lesson quizzes** (three questions each, every lesson in modules 1 to 4) and **module quizzes**, with multiple choice, scenarios, short answers, maths problems and "explain in your own words".
+- Hints before answering, and an explanation after every answer.
+- **My Progress**: scores over time, average, strong and weak topics, repeated mistakes, exercises passed, projects done, and recommended revision.
+- **Session reflection** and one **beginner project** per module, with steps, a checklist and a link to your work.
+- **Save format version 7** stores quiz attempts, passed exercises and projects. Versions 1 to 6 still restore.
 
 ## What's in V0.5
 

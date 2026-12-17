@@ -20,7 +20,7 @@ function runLabel(phase: PythonPhase, running: boolean): string {
 export function CodeSession() {
   const { exerciseId } = useParams()
   const navigate = useNavigate()
-  const { state, setCodeSession } = useStore()
+  const { state, setCodeSession, markExerciseDone } = useStore()
   const dark = useDark(state.theme)
   const python = usePythonSession()
 
@@ -102,6 +102,11 @@ export function CodeSession() {
   const output = python.output
   const showResult = !output.error && !output.stdout.trim() && output.result
   const showingPlot = output.figures.length > 0
+  useEffect(() => {
+    if (exercise && output.check?.ok) markExerciseDone(exercise.lessonId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [output.check?.ok, exercise?.lessonId])
+
   const ranClean = Boolean(output.stdout.trim()) && !output.error && output.check?.ok !== false && python.phase === 'ready'
   const filename = exercise ? `${exercise.lessonId}.py` : 'scratchpad.py'
 

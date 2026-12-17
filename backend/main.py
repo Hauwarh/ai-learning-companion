@@ -31,7 +31,7 @@ from pydantic import BaseModel, Field
 
 import json
 
-from prompts import DIAGRAM_KINDS, DIAGRAM_SYSTEM, LEVELS, MODE_HINTS, TUTOR_SYSTEM, VIDEO_FALLBACK_NOTE, VIDEO_SYSTEM
+from prompts import DIAGRAM_KINDS, DIAGRAM_SYSTEM, GRADE_SYSTEM, LEVELS, MODE_HINTS, TUTOR_SYSTEM, VIDEO_FALLBACK_NOTE, VIDEO_SYSTEM
 
 # A local .env file is optional and only for development. It is never committed.
 try:
@@ -412,3 +412,38 @@ async def diagram(body: DiagramRequest, request: Request) -> JSONResponse:
             "visual": visual if isinstance(visual, dict) else None,
         }
     )
+
+
+# ---------------------------------------------------------------- V0.6 grading
+class GradeRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+    answer: str = Field(min_length=1, max_length=2000)
+    model_answer: str = Field(default="", max_length=1500)
+    key_points: list[str] = Field(default_factory=list, max_length=8)
+
+
+@app.post("/api/grade")
+async def grade(body: GradeRequest, request: Request) -> JSONResponse:
+    check_rate_limit(request, "grade", _env_int("RATE_LIMIT_PER_MIN", 15))
+    client = get_client()
+    prompt = "\n".join(
+        [
+            "Question: " + body.question,
+            "Example answer: " + body.model_answer,
+            "Key ideas: " + "; ".join(k[:80] for k in body.key_points),
+            "Learner's answer:\n" + body.answer,
+        ]
+    )
+    try:
+        response = await client.aio.models.generate_content(
+            model=get_model(), contents=prompt, config=_config(GRADE_SYSTEM, 400)
+        )
+    except genai_errors.APIError as exc:
+        raise friendly_error(exc)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise friendly_error(exc)
+    if not response.text or not response.text.strip():
+        raise HTTPException(502, "The tutor sent empty feedback. Please try again.")
+    return JSONResponse({"feedback": response.text.strip()})

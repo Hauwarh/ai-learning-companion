@@ -1,3 +1,5 @@
+import { revisionRecommendations } from '../lib/assessment'
+import { localDateISO } from '../store/storage'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '../store/storeContext'
@@ -35,6 +37,7 @@ export function Dashboard() {
   const dateLabel = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
 
   const next = nextIncomplete(state.completedLessons)
+  const reviseFirst = revisionRecommendations(state, localDateISO(), 1)[0]
   const after = next ? neighbors(next.lesson.id).next : undefined
   const plan = planFor(next)
   const doneCount = plan.filter((item) => state.planDone[item.id]).length
@@ -153,6 +156,40 @@ export function Dashboard() {
       </section>
 
       <WeekStreak studyDates={state.studyDates} streak={streak} />
+
+      <section aria-labelledby="quick-links" className="paper p-4">
+        <h2 id="quick-links" className="kicker">
+          Practise and review
+        </h2>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <Link to="/tutor" className="flex min-h-12 items-center rounded-[10px] border border-line px-3 text-[14.5px] font-semibold text-brand-ink hover:bg-brand-soft">
+            AI Tutor
+          </Link>
+          {next && (
+            <Link
+              to={'/quiz/lesson/' + next.lesson.id}
+              className="flex min-h-12 items-center rounded-[10px] border border-line px-3 text-[14.5px] font-semibold text-brand-ink hover:bg-brand-soft"
+            >
+              Quiz: next lesson
+            </Link>
+          )}
+          <Link to="/progress" className="flex min-h-12 items-center rounded-[10px] border border-line px-3 text-[14.5px] font-semibold text-brand-ink hover:bg-brand-soft">
+            My Progress
+          </Link>
+          <Link to="/reflect" className="flex min-h-12 items-center rounded-[10px] border border-line px-3 text-[14.5px] font-semibold text-brand-ink hover:bg-brand-soft">
+            Session reflection
+          </Link>
+        </div>
+        {reviseFirst && (
+          <Link to={'/lesson/' + reviseFirst.lessonId} className="mt-3 flex min-h-11 items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2">
+            <span className="min-w-0">
+              <span className="block text-[12px] font-[650] uppercase tracking-wider text-muted">Revise next</span>
+              <span className="block truncate font-medium">{reviseFirst.title}</span>
+            </span>
+            <span className="shrink-0 text-[13px] text-muted">{reviseFirst.reason}</span>
+          </Link>
+        )}
+      </section>
 
       <section aria-labelledby="modules">
         <div className="mb-2.5 flex items-center justify-between">

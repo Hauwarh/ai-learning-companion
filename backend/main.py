@@ -12,7 +12,10 @@ The server does not store anything about the learner.
 """
 
 import logging
+import html
+import httpx
 import os
+import re
 import time
 from collections import defaultdict, deque
 from typing import AsyncIterator, Literal
@@ -241,6 +244,35 @@ async def tutor(body: TutorRequest, request: Request) -> StreamingResponse:
     return StreamingResponse(pieces(), media_type="text/plain; charset=utf-8", headers={"Cache-Control": "no-store"})
 
 
+async def fetch_transcript(video_id: str) -> str:
+    """Public captions from YouTube, or '' if there are none or YouTube refuses. Nothing is stored."""
+    try:
+        async with httpx.AsyncClient(timeout=8, follow_redirects=True) as http:
+            listing = await http.get("https://www.youtube.com/api/timedtext", params={"type": "list", "v": video_id})
+            tracks = re.findall(r'<track ([^>]*)>', listing.text)
+            if not tracks:
+                return ""
+
+            def attr(track: str, name: str) -> str:
+                m = re.search(name + r'="([^"]*)"', track)
+                return html.unescape(m.group(1)) if m else ""
+
+            best = next((t for t in tracks if attr(t, "lang_code").startswith("en")), tracks[0])
+            params = {"v": video_id, "lang": attr(best, "lang_code"), "fmt": "json3"}
+            if attr(best, "name"):
+                params["name"] = attr(best, "name")
+            data = (await http.get("https://www.youtube.com/api/timedtext", params=params)).json()
+            words = [
+                seg.get("utf8", "")
+                for event in data.get("events", [])
+                for seg in event.get("segs", []) or []
+            ]
+            return re.sub(r"\s+", " ", " ".join(words)).strip()[:12000]
+    except Exception as exc:
+        log.info("No transcript (%s)", type(exc).__name__)
+        return ""
+
+
 @app.post("/api/video-summary")
 async def video_summary(body: VideoRequest, request: Request) -> JSONResponse:
     check_rate_limit(request, "video", _env_int("VIDEO_RATE_LIMIT_PER_MIN", 4))
@@ -267,6 +299,27 @@ async def video_summary(body: VideoRequest, request: Request) -> JSONResponse:
         log.info("Video could not be read directly (code=%s); using the fallback", getattr(exc, "code", None))
     except Exception as exc:
         log.info("Video read failed (%s); using the fallback", type(exc).__name__)
+
+    # (b) Try the video's captions (transcript). YouTube sometimes blocks cloud servers, so this may fail.
+    transcript = await fetch_transcript(body.video_id)
+    if transcript:
+        prompt = "\n".join(
+            [
+                f"Video title: {body.title}",
+                f"Lesson: {body.lesson_title}" if body.lesson_title else "",
+                f"Transcript of the video:\n{transcript}",
+            ]
+        )
+        try:
+            response = await client.aio.models.generate_content(
+                model=get_model(), contents=prompt, config=_config(VIDEO_SYSTEM, 600)
+            )
+            if response.text and response.text.strip():
+                return JSONResponse({"summary": response.text.strip(), "source": "video", "model": get_model()})
+        except genai_errors.APIError as exc:
+            raise friendly_error(exc)
+        except Exception as exc:
+            raise friendly_error(exc)
 
     # (c) Fallback: the lesson text and the video's title and description. Labelled as such.
     prompt = "\n".join(

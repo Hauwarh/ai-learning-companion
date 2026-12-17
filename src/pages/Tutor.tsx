@@ -32,11 +32,14 @@ function Dots() {
 }
 
 export function Tutor() {
-  const { state, setPendingQuestion, setTutorLevel, clearChat } = useStore()
+  const { state, setPendingQuestion, setTutorLevel, clearChat, recordLessonVisit } = useStore()
   const { send, retry, busy, waking, streaming, failure } = useTutor()
   const location = useLocation()
   const navigate = useNavigate()
-  const startDraft = (location.state as { draft?: string } | null)?.draft ?? ''
+  const navState = location.state as { draft?: string; ask?: string; mode?: 'simple'; lessonId?: string } | null
+  const startDraft = navState?.draft ?? ''
+  const startAsk = navState?.ask ?? ''
+  const startMode = navState?.mode
   const [draft, setDraft] = useState(startDraft)
   const [confirmClear, setConfirmClear] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
@@ -56,10 +59,25 @@ export function Tutor() {
     void send(question)
   }, [state.pendingQuestion, setPendingQuestion, send])
 
+  // Opened from a lesson: make that lesson the tutor's context.
+  useEffect(() => {
+    if (navState?.lessonId) recordLessonVisit(navState.lessonId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // "Explain simply" on a lesson asks the tutor straight away.
+  const sentAsk = useRef(false)
+  useEffect(() => {
+    if (!startAsk || sentAsk.current) return
+    sentAsk.current = true
+    void send(startAsk, { mode: startMode ?? 'chat' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // The draft passed from a lesson was used once. Clear it so a refresh does not bring it back.
   useEffect(() => {
-    if (startDraft) navigate(location.pathname, { replace: true, state: null })
-  }, [startDraft, navigate, location.pathname])
+    if (startDraft || startAsk) navigate(location.pathname, { replace: true, state: null })
+  }, [startDraft, startAsk, navigate, location.pathname])
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' })

@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import type { Resource } from '../data/curriculum'
 import { youtubeEmbed, youtubeId, youtubePoster } from '../data/youtube'
 import { notePreview, wordCount } from '../store/storage'
+import { ApiError, OFFLINE_MESSAGE, summariseVideo } from '../lib/api'
 import { useStore } from '../store/storeContext'
 import { CodeAlong } from './CodeAlong'
-import { CodeIcon, PenIcon, PlayIcon } from './icons'
+import { CodeIcon, PenIcon, PlayIcon, SparkIcon } from './icons'
+import { Markdown } from './Markdown'
 
-type Panel = 'notes' | 'code'
+export type Panel = 'notes' | 'code' | 'summary'
 
 const difficultyLabel = { beginner: 'Beginner', intermediate: 'Intermediate' } as const
 
@@ -118,16 +120,116 @@ function NotesEditor({ resourceId }: { resourceId: string }) {
   )
 }
 
+
+/** "Summarise this video": cached on this phone so the same video is not summarised twice. */
+function VideoSummaryPanel({ resource, lessonTitle, lessonText }: { resource: Resource; lessonTitle: string; lessonText: string }) {
+  const { state, setVideoSummary, setVideoNote } = useStore()
+  const saved = state.videoSummaries[resource.id]
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
+  const videoId = youtubeId(resource.url) ?? ''
+
+  async function run() {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    setCopied(false)
+    try {
+      const text = lessonText
+        .split('```')
+        .filter((_, i) => i % 2 === 0)
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 3000)
+      const result = await summariseVideo({
+        video_id: videoId,
+        title: resource.title.slice(0, 200),
+        author: (resource.author ?? '').slice(0, 120),
+        description: (resource.description ?? '').slice(0, 800),
+        lesson_title: lessonTitle.slice(0, 200),
+        lesson_text: text,
+      })
+      setVideoSummary(resource.id, { text: result.summary, source: result.source, at: new Date().toISOString() })
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : OFFLINE_MESSAGE)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function copyToNotes() {
+    if (!saved) return
+    const existing = state.videoNotes[resource.id]?.text ?? ''
+    const label = saved.source === 'video' ? 'Video summary' : 'Summary from the lesson text (the video itself was not watched)'
+    setVideoNote(resource.id, `${existing ? existing.trimEnd() + '\n\n' : ''}${label}:\n${saved.text}`)
+    setCopied(true)
+  }
+
+  return (
+    <div className="space-y-3">
+      {!saved && (
+        <button
+          type="button"
+          onClick={() => void run()}
+          disabled={busy}
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-brand px-4 text-[15px] font-[650] text-white hover:bg-brand-dark disabled:opacity-60 sm:w-auto"
+        >
+          <SparkIcon width={17} height={17} />
+          {busy ? 'Summarising… this can take a minute' : 'Summarise this video'}
+        </button>
+      )}
+      {error && (
+        <div role="alert" className="rounded-xl border border-line border-l-4 border-l-[#F5CE3E] p-3 text-[14.5px]">
+          <p>{error}</p>
+          <button type="button" onClick={() => void run()} className="mt-2 h-11 font-semibold text-brand-ink">
+            Try again
+          </button>
+        </div>
+      )}
+      {saved && (
+        <div>
+          <p
+            className={`mb-2 inline-block rounded-md px-2 py-0.5 text-[12.5px] font-semibold ${
+              saved.source === 'video'
+                ? 'bg-brand-soft text-brand-ink'
+                : 'bg-[#FFF4CC] text-[#5a4600] dark:bg-[#3a3316] dark:text-[#FFE27A]'
+            }`}
+          >
+            {saved.source === 'video'
+              ? 'Based on the video'
+              : 'Based on the lesson text and the video title, not the video itself'}
+          </p>
+          <Markdown source={saved.text} />
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={copyToNotes} className="min-h-11 rounded-[10px] border border-line px-3 text-[14px] font-semibold text-brand-ink hover:bg-brand-soft">
+              {copied ? 'Copied to My notes' : 'Copy into My notes'}
+            </button>
+            <button type="button" onClick={() => void run()} disabled={busy} className="min-h-11 px-2 text-[14px] font-semibold text-muted">
+              {busy ? 'Summarising…' : 'Summarise again'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 /**
  * A YouTube lesson resource: a still thumbnail until it is tapped, then one
  * quiet row for notes and code. Only one of those panels is open at a time.
  */
 export function LessonVideo({
   resource,
+  lessonTitle,
+  lessonText,
   panel,
   onToggle,
 }: {
   resource: Resource
+  lessonTitle: string
+  lessonText: string
   panel: Panel | null
   onToggle: (which: Panel) => void
 }) {
@@ -180,11 +282,21 @@ export function LessonVideo({
           <CodeIcon width={17} height={17} />
           Code along
         </button>
+        <div className="my-2 w-px bg-[#EEF0F5] dark:bg-line" />
+        <button type="button" aria-expanded={panel === 'summary'} onClick={() => onToggle('summary')} className={toolClass(panel === 'summary')}>
+          <SparkIcon width={17} height={17} />
+          Summary
+        </button>
       </div>
       {panel === null && preview && <p className="truncate px-3.5 py-2 text-sm text-muted">{preview}</p>}
       {panel === 'notes' && (
         <div className="border-t border-line px-3.5 py-3">
           <NotesEditor resourceId={resource.id} />
+        </div>
+      )}
+      {panel === 'summary' && (
+        <div className="border-t border-line px-3.5 py-3">
+          <VideoSummaryPanel resource={resource} lessonTitle={lessonTitle} lessonText={lessonText} />
         </div>
       )}
       {panel === 'code' && (

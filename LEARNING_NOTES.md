@@ -193,3 +193,33 @@ V0.4 adds a real tutor. You can ask it anything, pick how simple the answer shou
 **Limits that protect the free quota.** The backend limits how long a question can be, how many requests one visitor can send per minute, and how many AI requests it answers per day. When Gemini says the quota is used up, the app shows a friendly message.
 
 **How to run the backend locally.** See `backend/README.md`. In short: in `backend/`, create a virtual environment, install `requirements-dev.txt`, copy `.env.example` to `.env` and paste your key, then run `uvicorn main:app --port 8000`. Run the app with `npm run dev`; on your computer it talks to `http://localhost:8000`.
+
+## What V0.5 adds: seeing ideas as pictures
+
+Some ideas are much easier to understand when you can see them. V0.5 adds **visuals**: flowcharts, graphs, a neural network picture and short summary cards.
+
+### Diagrams inside lessons
+
+Many lessons now have a **See it visually** section under the explanation. For example, the gradient descent lesson shows the loss curve with numbered dots for each step downhill, and the decision tree lesson shows a small tree of yes-or-no questions. These pictures are written by hand, so they are correct and they work even when the tutor server is off or you are offline.
+
+### Mermaid: flowcharts written as text
+
+**Mermaid** is a tool that turns a short text description into a diagram. For example `flowchart TD` followed by `A[Start] --> B[Finish]` draws two boxes with an arrow. Because the diagram is just text, it is small to save, easy to check, and can be redrawn any time. Mermaid is a big library, so the app only downloads it when a flowchart is actually shown. That keeps the app quick to open.
+
+### Graphs without a heavy chart library
+
+The plan suggested Plotly for graphs. Plotly is excellent but large, which is a lot to download on a phone. For the simple line, scatter and bar charts we need, the app draws the chart itself as **SVG** (a picture format made of shapes, which stays sharp at any size). It is only a few kilobytes.
+
+### Why structured diagrams beat AI-drawn pictures
+
+An AI image generator can draw something that *looks* like a neural network but has the wrong number of connections or made-up labels. A structured diagram is built from data (the layers and their sizes, the points of a curve), so it shows exactly what the data says. The PRD says technical accuracy matters more than looks, so V0.5 uses structured diagrams. AI image generation was left out.
+
+### The tutor's "Draw it" buttons
+
+On the tutor screen there are four buttons: **Draw it**, **Show me visually**, **Make a flowchart** and **Turn this into a summary**. Type what you want drawn (or leave the box empty to use your last question or current lesson), then tap a button. The app asks the tutor server for a **diagram spec**: a small JSON description of the picture. The app checks the spec before drawing. If it is broken, the app asks once more, and if it is still broken it shows a calm message with the diagram text instead of breaking the page.
+
+Under each visual there is **Save to lesson**, which keeps the visual on the lesson you are studying, and **Explain this visual**. You can also ask follow-up questions like "explain the second box", because the tutor is told what the visual showed.
+
+### Saved progress: format version 6
+
+The save format moved to version 6. Tutor messages can now carry a visual, and saved visuals are kept in `savedVisuals`. Only the small source text is saved, never a picture. Older saves (versions 1 to 5) still restore, and backup and restore include the visuals.

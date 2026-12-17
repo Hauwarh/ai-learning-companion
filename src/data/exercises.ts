@@ -226,6 +226,77 @@ except Exception as err:
     print("HINT: Fit LinearRegression as model. hours needs one column, so use reshape(-1, 1). " + str(err))
 `,
   },
+  {
+    lessonId: "oop",
+    title: "Class",
+    task: "Finish the class Price. __init__ stores name and amount. with_tax(rate) returns the amount with tax added, rounded to 2 decimals. Then press Run.",
+    starter: `class Price:
+    def __init__(self, name, amount):
+        # Store name and amount on self.
+        pass
+
+    def with_tax(self, rate):
+        # Return the amount plus tax, rounded to 2 decimals.
+        return 0
+
+rice = Price("rice", 2000)
+print(rice.name, rice.with_tax(0.075))
+`,
+    check: `
+try:
+    p = Price("rice", 2000)
+    if p.name == "rice" and round(float(p.with_tax(0.075)), 2) == 2150.0:
+        print("OK")
+    else:
+        print("HINT: Store self.name and self.amount in __init__, and return round(self.amount * (1 + rate), 2).")
+except Exception as err:
+    print("HINT: Define the class Price with __init__ and with_tax. " + str(err))
+`,
+  },
+  {
+    lessonId: "data-structures",
+    title: "Dictionary counts",
+    task: "Finish count_words so it returns a dictionary: each word mapped to how many times it appears in the list.",
+    starter: `def count_words(words):
+    counts = {}
+    # Add each word to counts.
+    return counts
+
+print(count_words(["ai", "ml", "ai", "data", "ml", "ai"]))
+`,
+    check: `
+try:
+    got = count_words(["ai", "ml", "ai", "data", "ml", "ai"])
+    if got == {"ai": 3, "ml": 2, "data": 1}:
+        print("OK")
+    else:
+        print("HINT: For each word, counts[word] = counts.get(word, 0) + 1. Expected {'ai': 3, 'ml': 2, 'data': 1}.")
+except Exception as err:
+    print("HINT: Define count_words(words). " + str(err))
+`,
+  },
+  {
+    lessonId: "cleaning",
+    title: "Fill missing values",
+    task: "Fill the missing ages with the median age, then print how many missing values are left (it should be 0).",
+    starter: `import pandas as pd
+import numpy as np
+
+df = pd.DataFrame({"age": [21, np.nan, 35, 28, np.nan, 42]})
+# Fill missing ages with the median.
+
+print("missing left:", int(df["age"].isna().sum()))
+`,
+    check: `
+try:
+    if int(df["age"].isna().sum()) == 0 and list(df["age"]) == [21, 31.5, 35, 28, 31.5, 42]:
+        print("OK")
+    else:
+        print("HINT: Use df['age'] = df['age'].fillna(df['age'].median()). The median is 31.5.")
+except Exception as err:
+    print("HINT: Keep the DataFrame named df. " + str(err))
+`,
+  },
 ]
 
 const byLesson = new Map(exercises.map((exercise) => [exercise.lessonId, exercise]))

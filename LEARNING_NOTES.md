@@ -223,3 +223,38 @@ Under each visual there is **Save to lesson**, which keeps the visual on the les
 ### Saved progress: format version 6
 
 The save format moved to version 6. Tutor messages can now carry a visual, and saved visuals are kept in `savedVisuals`. Only the small source text is saved, never a picture. Older saves (versions 1 to 5) still restore, and backup and restore include the visuals.
+
+## What V0.6 adds: practice, quizzes and seeing how you are doing
+
+Reading and watching is not enough to know if you understood something. V0.6 adds ways to **practise and test yourself**, and shows the results on My Progress.
+
+### Quizzes
+Every lesson in modules 1 to 4 ends with a **Check your understanding** quiz of three questions, and each module on the roadmap has a bigger **Module quiz**. The questions are built into the app, so quizzes work even without the tutor server or the internet.
+
+There are five kinds of question:
+- **Multiple choice**: pick one answer.
+- **Real-world scenario**: a small situation, answered like multiple choice.
+- **Short answer**: type a word or phrase.
+- **Maths problem**: type a number. Fractions like 1/6 are accepted too.
+- **Explain in your own words**: write a few sentences. The app looks for the key ideas, shows an example answer, and you can **Ask the tutor to check my answer** if the tutor server is on.
+
+### Feedback
+After every answer you see whether it was right, the correct answer if not, and an explanation of why. **Give me a hint** shows a clue before you answer. At the end you see your score and links to lessons worth revising.
+
+### Assessment records and save format 7
+Each finished quiz is saved as an **attempt**: which quiz, the score, the date, and which questions were right or wrong. The save format moved to version 7 to hold attempts, the Python exercises you passed, and project checklists. Saves from versions 1 to 6 still restore, and everything is in the backup file.
+
+### Analytics on My Progress
+My Progress now shows quiz scores over time as small bars, your average, strong topics and topics that need practice, repeated mistakes, exercises passed and projects done. Progress is based on what you **show** in quizzes, not only on ticked lessons.
+
+### Revision recommendations
+The app suggests what to revise: topics with low quiz scores first, then lessons you flagged **Revise this**, then completed lessons you have not quizzed for a week.
+
+### Session reflection
+At the end of a lesson or quiz you can open the **Session reflection**: topics covered, concepts understood, what needs work, exercises done, recommended revision and the suggested next lesson.
+
+### Projects
+Each of modules 1 to 4 has one beginner **project** with steps, a checklist, and a place to save a link to your own work (for example on GitHub).
+
+### More Python exercises
+Three new exercises were added (classes, dictionaries, filling missing values), so there are 11.

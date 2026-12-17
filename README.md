@@ -1,13 +1,23 @@
-# AI Learning Companion (V0.3)
+# AI Learning Companion (V0.4)
 
 A personal, phone-friendly web app for learning AI and machine learning, one day at a time.
 V0.3 colours lesson code, plays a YouTube link only after you tap it, and replaces the
 progress placeholder with real counts. The Code screen still runs Python on the phone.
-There is no backend. The AI tutor keeps your question and does not answer yet (that is V0.4).
+V0.4 adds an AI tutor, simple explanations at four levels, and video summaries, through a small backend that keeps the Gemini key on the server.
 
 If you are learning how this was built, start with [LEARNING_NOTES.md](LEARNING_NOTES.md).
 
 Picking this project up, or handing it to another AI? Start with [HANDOFF.md](HANDOFF.md).
+
+## What's in V0.4
+
+- **AI Tutor chat** with four levels (Simple, Beginner, Intermediate, Advanced), streamed answers, "Explain it again, differently", "Quiz me on this" and Clear chat. Code in answers uses the coloured code style.
+- **Explain simply** and **Ask the tutor** on every lesson. The Dashboard question box sends your question to the tutor.
+- **Summarise this video** under each lesson video, with an honest label when the summary came from the lesson text instead of the video. Copy it into My notes.
+- **Backend** in `backend/` (FastAPI + Gemini). The key is an environment variable on the server. See [backend/README.md](backend/README.md).
+- **Save format version 5** keeps chats and summaries, and old saves still restore. They are in the backup file too.
+
+The backend address can be set at build time with `VITE_API_URL`. Without a backend, everything else in the app still works.
 
 ## What's in V0.3
 

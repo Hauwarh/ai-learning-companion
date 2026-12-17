@@ -70,7 +70,7 @@ export function Tutor() {
   useEffect(() => {
     if (!startAsk || sentAsk.current) return
     sentAsk.current = true
-    void send(startAsk, { mode: startMode ?? 'chat' })
+    void send(startAsk, { mode: startMode ?? 'chat', level: startMode === 'simple' ? 1 : undefined })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

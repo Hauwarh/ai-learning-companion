@@ -91,8 +91,11 @@ export function Tutor() {
   /** Ask for a diagram about the last question, or the current lesson if the chat is empty. */
   function draw(kind: DiagramKind, label: string) {
     if (busy) return
-    const about = lastUser ?? (lesson ? `the lesson "${lesson.lesson.title}"` : 'machine learning basics')
-    void send(`${label}: ${about}`.slice(0, 2000), { diagram: kind })
+    // Words already typed in the box say what to draw. Otherwise use the last question or the lesson.
+    const typed = draft.trim()
+    const about = typed || lastUser || (lesson ? `the lesson "${lesson.lesson.title}"` : 'machine learning basics')
+    if (typed) setDraft('')
+    void send((typed ? `${label}: ${typed}` : `${label}: ${about}`).slice(0, 2000), { diagram: kind })
   }
 
   const DRAW_BUTTONS: { kind: DiagramKind; label: string }[] = [

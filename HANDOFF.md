@@ -271,7 +271,7 @@ Steps:
 - Tests: `npm test` (Vitest) and, after `npm run build`, `npm run test:e2e` (Playwright phone smoke test, including offline).
 
 **What remains:**
-1. **Render backend setup.** Hauwa has signed up to Render. Steps are in `backend/README.md` ("Put it online on Render"): New > Blueprint, pick this repo, paste `GEMINI_API_KEY` on Render's page, deploy, then check `<address>/api/health` says `"ready": true`. If the address is not `https://ai-learning-companion-api.onrender.com`, set `VITE_API_URL` at build time or change the default in `src/lib/api.ts`. `backend/requirements.txt` now includes `httpx`, which the first Render deploy needed. New backend routes since V0.4: `/api/diagram` and `/api/grade`.
+1. **Render backend setup.** Hauwa has signed up to Render. Steps are in `backend/README.md` ("Put it online on Render"): New > Blueprint, pick this repo, paste `GEMINI_API_KEY` on Render's page, deploy, then check `<address>/api/health` says `"ready": true`. The backend is live at `https://ai-learning-companion-api-ht06.onrender.com`, which is now the default in `src/lib/api.ts`. `backend/requirements.txt` now includes `httpx`, which the first Render deploy needed. New backend routes since V0.4: `/api/diagram` and `/api/grade`.
 2. Hauwa's yes on each pull request, then merge in order (V0.5, then V0.6, then V1.0) and deploy.
 3. Check the live site and the backend end to end from her phone, with and without the VPN.
 4. Ask Hauwa whether to fill in modules 5 to 11 (Deep Learning onwards). The MVP only needs the foundation.

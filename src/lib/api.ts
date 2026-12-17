@@ -9,7 +9,7 @@
 import type { TutorLevel } from '../store/storage'
 import { validateVisual, type Visual } from '../visual/spec'
 
-const DEFAULT_LIVE_API = 'https://ai-learning-companion-api.onrender.com'
+const DEFAULT_LIVE_API = 'https://ai-learning-companion-api-ht06.onrender.com'
 
 export const API_URL = (
   import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8000' : DEFAULT_LIVE_API)

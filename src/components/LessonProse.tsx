@@ -25,7 +25,7 @@ function toLines(code: string, spans: PythonSpan[]): PythonSpan[][] {
   return lines
 }
 
-function CodeSample({ code, language }: { code: string; language: string }) {
+export function CodeSample({ code, language }: { code: string; language: string }) {
   const navigate = useNavigate()
   const { setCodeSession } = useStore()
   const python = isPython(language)

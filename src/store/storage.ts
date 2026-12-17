@@ -7,6 +7,8 @@
  * Version 3 also stores the code session: one string per exercise, plus "scratch".
  * Version 4 stores video notes, code-along text, resource marks, revision flags,
  * and the dates a lesson was opened or completed.
+ * Version 5 adds the tutor chat, the chosen explanation level, the lesson the tutor
+ * should use as context, and cached AI video summaries.
  * Old saves are still read: see migrateState.
  */
 export const STORAGE_KEY = 'ai-learning-companion:v1'
@@ -22,9 +24,34 @@ export interface VideoNote {
   editedAt: string
 }
 
+export type TutorLevel = 1 | 2 | 3 | 4
+
+/** One message in the tutor chat. */
+export interface ChatMessage {
+  id: string
+  role: 'user' | 'tutor'
+  text: string
+  /** ISO time the message was added. */
+  at: string
+  /** Explanation level the tutor used (tutor messages only). */
+  level?: TutorLevel
+}
+
+/**
+ * An AI summary of a lesson video. "video" means Gemini watched it.
+ * "lesson" means it could not, and wrote from the lesson text and the video's title instead.
+ */
+export interface VideoSummary {
+  text: string
+  source: 'video' | 'lesson'
+  at: string
+}
+
+export const MAX_CHAT_MESSAGES = 120
+
 export interface AppState {
   /** Bumped when the saved shape changes. */
-  version: 4
+  version: 5
   name: string
   /** Plan item id -> done? Ids look like "py-refresh:read". */
   planDone: Record<string, boolean>
@@ -49,10 +76,18 @@ export interface AppState {
   reviseLessons: Record<string, boolean>
   /** Local dates (YYYY-MM-DD) when a lesson was opened or completed. */
   studyDates: string[]
+  /** The tutor conversation, oldest first. */
+  tutorChats: ChatMessage[]
+  /** 1 Simple, 2 Beginner, 3 Intermediate, 4 Advanced. */
+  tutorLevel: TutorLevel
+  /** The lesson the learner opened last. The tutor uses it as context. */
+  tutorLessonId: string
+  /** Resource id -> AI summary, kept so the same video is not summarised twice. */
+  videoSummaries: Record<string, VideoSummary>
 }
 
 export const defaultState: AppState = {
-  version: 4,
+  version: 5,
   name: '',
   planDone: {},
   completedLessons: {},
@@ -66,6 +101,10 @@ export const defaultState: AppState = {
   resourceMarks: {},
   reviseLessons: {},
   studyDates: [],
+  tutorChats: [],
+  tutorLevel: 2,
+  tutorLessonId: '',
+  videoSummaries: {},
 }
 
 const ID_RE = /^[a-z0-9_-]{1,64}$/
@@ -122,6 +161,41 @@ function markMap(value: unknown): Record<string, ResourceMark> {
   return out
 }
 
+function isLevel(value: unknown): value is TutorLevel {
+  return value === 1 || value === 2 || value === 3 || value === 4
+}
+
+function isoOrNow(value: unknown): string {
+  return typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : new Date().toISOString()
+}
+
+/** Keeps the newest messages, and drops anything that is not a real chat message. */
+function chatList(value: unknown): ChatMessage[] {
+  if (!Array.isArray(value)) return []
+  const out: ChatMessage[] = []
+  for (const item of value) {
+    if (!isRecord(item) || typeof item.text !== 'string' || !item.text.trim()) continue
+    if (item.role !== 'user' && item.role !== 'tutor') continue
+    const id = typeof item.id === 'string' && item.id.length > 0 && item.id.length <= 64 ? item.id : `m${out.length}-${Date.now().toString(36)}`
+    const message: ChatMessage = { id, role: item.role, text: item.text.slice(0, 8000), at: isoOrNow(item.at) }
+    if (item.role === 'tutor' && isLevel(item.level)) message.level = item.level
+    out.push(message)
+  }
+  return out.slice(-MAX_CHAT_MESSAGES)
+}
+
+function summaryMap(value: unknown): Record<string, VideoSummary> {
+  if (!isRecord(value)) return {}
+  const out: Record<string, VideoSummary> = {}
+  for (const [key, item] of Object.entries(value)) {
+    if (!ID_RE.test(key) || !isRecord(item) || typeof item.text !== 'string' || !item.text.trim()) continue
+    const source = item.source === 'video' ? 'video' : 'lesson'
+    out[key] = { text: item.text.slice(0, 6000), source, at: isoOrNow(item.at) }
+    if (Object.keys(out).length >= 120) break
+  }
+  return out
+}
+
 function dateList(value: unknown): string[] {
   if (!Array.isArray(value)) return []
   const seen = new Set<string>()
@@ -133,13 +207,14 @@ function dateList(value: unknown): string[] {
 }
 
 /**
- * Turn saved JSON (v1 through v3, or the current v4) into the current shape.
+ * Turn saved JSON (v1 through v4, or the current v5) into the current shape.
  * Returns null when the data is not a save from this app.
  * v1's moduleProgress percentages are dropped on purpose.
  */
 export function migrateState(value: unknown): AppState | null {
   if (!isRecord(value)) return null
-  if (value.version !== 1 && value.version !== 2 && value.version !== 3 && value.version !== 4) return null
+  const v = value.version
+  if (v !== 1 && v !== 2 && v !== 3 && v !== 4 && v !== 5) return null
   if (typeof value.name !== 'string') return null
   if (!isRecord(value.planDone)) return null
   // v1 always stored moduleProgress. Reject files that are missing it so a
@@ -158,7 +233,7 @@ export function migrateState(value: unknown): AppState | null {
   if (studyDates.length === 0 && lastActiveDate) studyDates = [lastActiveDate]
 
   return {
-    version: 4,
+    version: 5,
     name: value.name,
     planDone: boolMap(value.planDone),
     completedLessons: boolMap(value.completedLessons),
@@ -172,6 +247,11 @@ export function migrateState(value: unknown): AppState | null {
     resourceMarks: markMap(value.resourceMarks),
     reviseLessons: boolMap(value.reviseLessons),
     studyDates,
+    // v1–v4 had no tutor yet, so these start empty (the same code reads them from a v5 save).
+    tutorChats: chatList(value.tutorChats),
+    tutorLevel: isLevel(value.tutorLevel) ? value.tutorLevel : 2,
+    tutorLessonId: typeof value.tutorLessonId === 'string' && ID_RE.test(value.tutorLessonId) ? value.tutorLessonId : '',
+    videoSummaries: summaryMap(value.videoSummaries),
   }
 }
 

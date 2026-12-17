@@ -7,14 +7,14 @@ import { exerciseByLessonId } from '../data/exercises'
 import { LessonProse } from '../components/LessonProse'
 import { LessonVideo } from '../components/LessonVideo'
 import { ResourceCard } from '../components/ResourceCard'
-import { ArrowLeftIcon, CheckIcon, FlagIcon } from '../components/icons'
+import { ArrowLeftIcon, CheckIcon, FlagIcon, SparkIcon } from '../components/icons'
 
 export function Lesson() {
   const { id } = useParams()
   const found = id ? lessonById(id) : undefined
   const { state, setLessonComplete, setReviseLesson, recordLessonVisit } = useStore()
   const lessonId = found?.lesson.id
-  const [panel, setPanel] = useState<{ id: string; which: 'notes' | 'code' } | null>(null)
+  const [panel, setPanel] = useState<{ id: string; which: 'notes' | 'code' | 'summary' } | null>(null)
   const [panelLesson, setPanelLesson] = useState(lessonId)
   if (panelLesson !== lessonId) {
     setPanelLesson(lessonId)
@@ -45,7 +45,7 @@ export function Lesson() {
   const topicPrereqs = topic.prerequisiteIds.map((topicId) => topicTitle(topicId))
   const modulePrereqs = module.prerequisiteIds.map((moduleId) => moduleTitle(moduleId))
 
-  function togglePanel(resourceId: string, which: 'notes' | 'code') {
+  function togglePanel(resourceId: string, which: 'notes' | 'code' | 'summary') {
     setPanel((current) => (current?.id === resourceId && current.which === which ? null : { id: resourceId, which }))
   }
 
@@ -135,6 +135,24 @@ export function Lesson() {
             Try it in the code session
           </Link>
         )}
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <Link
+            to="/tutor"
+            state={{ ask: `Please explain this lesson simply: ${lesson.title}.`, mode: 'simple', lessonId: lesson.id }}
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-[10px] border border-line bg-surface px-4 text-[15px] font-[650] text-brand-ink hover:bg-brand-soft"
+          >
+            <SparkIcon width={17} height={17} />
+            Explain simply
+          </Link>
+          <Link
+            to="/tutor"
+            state={{ draft: `About this lesson, ${lesson.title}: `, lessonId: lesson.id }}
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-[10px] border border-line bg-surface px-4 text-[15px] font-[650] text-brand-ink hover:bg-brand-soft"
+          >
+            <SparkIcon width={17} height={17} />
+            Ask the tutor
+          </Link>
+        </div>
       </section>
 
       <section aria-labelledby="resources" className="space-y-3">
@@ -146,6 +164,8 @@ export function Lesson() {
             <LessonVideo
               key={resource.id}
               resource={resource}
+              lessonTitle={lesson.title}
+              lessonText={lesson.explanation}
               panel={panel?.id === resource.id ? panel.which : null}
               onToggle={(which) => togglePanel(resource.id, which)}
             />

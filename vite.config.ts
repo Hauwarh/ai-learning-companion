@@ -20,7 +20,7 @@ const base = '/ai-learning-companion/'
 export default defineConfig({
   base,
   define: {
-    __APP_VERSION__: JSON.stringify('V0.3.1'),
+    __APP_VERSION__: JSON.stringify('V0.4'),
     __APP_BUILD_SHA__: JSON.stringify(shortSha()),
     __APP_BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
   },

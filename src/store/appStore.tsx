@@ -13,8 +13,12 @@ import {
   migrateState,
   withActivity,
   withStudyDay,
+  MAX_CHAT_MESSAGES,
   type AppState,
+  type ChatMessage,
   type ResourceMark,
+  type TutorLevel,
+  type VideoSummary,
   type ThemePreference,
 } from './storage'
 
@@ -133,7 +137,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const recordLessonVisit = useCallback((id: string) => {
     if (!/^[a-z0-9_-]{1,64}$/.test(id)) return
-    setState((current) => withStudyDay(current))
+    // The tutor uses the lesson you opened last as its context.
+    setState((current) => withStudyDay(current.tutorLessonId === id ? current : { ...current, tutorLessonId: id }))
+  }, [])
+
+  const addChatMessages = useCallback((messages: ChatMessage[]) => {
+    if (messages.length === 0) return
+    setState((current) => ({
+      ...current,
+      tutorChats: [...current.tutorChats, ...messages].slice(-MAX_CHAT_MESSAGES),
+    }))
+  }, [])
+
+  const clearChat = useCallback(() => setState((current) => ({ ...current, tutorChats: [] })), [])
+
+  const setTutorLevel = useCallback((tutorLevel: TutorLevel) => setState((current) => ({ ...current, tutorLevel })), [])
+
+  const setVideoSummary = useCallback((id: string, summary: VideoSummary | null) => {
+    if (!/^[a-z0-9_-]{1,64}$/.test(id)) return
+    setState((current) => {
+      const videoSummaries = { ...current.videoSummaries }
+      if (summary) videoSummaries[id] = summary
+      else delete videoSummaries[id]
+      return { ...current, videoSummaries }
+    })
   }, [])
 
   const replaceState = useCallback((next: AppState) => {
@@ -157,6 +184,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setResourceMark,
       setReviseLesson,
       recordLessonVisit,
+      addChatMessages,
+      clearChat,
+      setTutorLevel,
+      setVideoSummary,
       replaceState,
       resetAll,
     }),
@@ -173,6 +204,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setResourceMark,
       setReviseLesson,
       recordLessonVisit,
+      addChatMessages,
+      clearChat,
+      setTutorLevel,
+      setVideoSummary,
       replaceState,
       resetAll,
     ],

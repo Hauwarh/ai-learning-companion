@@ -167,3 +167,29 @@ The fonts are files the app ships with itself, from the `@fontsource` packages. 
 The code colours are one theme on every sample and in the editor: a navy sheet, pink keywords, yellow function names, green strings. Light mode and dark mode share that sheet, so a lesson and the Code tab match. Long lines wrap inside the block, and the block can also scroll sideways, so a line is not cut off on a narrow phone.
 
 The streak is seven day boxes for the current week. A day you studied is soft green with a check. Today has a navy outline. A day you missed is an empty box. It is never red, and there is no confetti.
+
+## What V0.4 adds: the AI tutor
+
+V0.4 adds a real tutor. You can ask it anything, pick how simple the answer should be, and ask it to summarise a lesson video. It also knows which lesson you opened last and what you have finished.
+
+**What an API is.** An API (application programming interface) is a door one program uses to ask another program for something. The app sends Google's Gemini a question through its API and gets an answer back. You do not see Google's website; the two programs talk directly.
+
+**Why the key must stay on the server.** To use the Gemini API you need a key, which is like a password for your free quota. If the key were inside the app, it would be downloaded to every phone that opens the site, and anyone could copy it and use up your quota. So V0.4 adds a small **backend**: a Python server (in the `backend/` folder, written with FastAPI) that keeps the key and talks to Gemini. The app talks only to the backend. The key never reaches the browser.
+
+**What an environment variable is.** It is a setting given to a program from outside its code, for example `GEMINI_API_KEY`. On the free host (Render) you type it on the service's Environment page. On your computer it can go in `backend/.env`, which git ignores. Because it is not in the code, it is not in GitHub.
+
+**What CORS is.** Browsers stop a web page from calling a server at another address unless that server says the page is allowed. CORS (cross-origin resource sharing) is that permission. The backend's `ALLOWED_ORIGINS` setting lists the addresses allowed to use it, such as `https://hauwarh.github.io`. It is not a lock against other programs, but it stops other websites from quietly using your tutor.
+
+**What streaming is.** Normally a server waits until the whole answer is ready and sends it at once. With streaming, the backend sends each piece of the answer as Gemini writes it, so you see the text appear word by word instead of waiting at a blank screen.
+
+**Why free servers sleep.** A free Render server is switched off after about 15 minutes with no visitors, to save resources. The next request wakes it, which can take up to a minute. The tutor shows "Waking the tutor up" while it waits. The rest of the app does not need the server and keeps working offline.
+
+**Explanation levels.** Simple, Beginner, Intermediate and Advanced change the instructions the backend gives Gemini. The tutor is told to define terms first, use everyday analogies, give hints before answers, and end with a short question to check you understood. "Explain simply" on a lesson asks for a simple explanation of that lesson. "Explain it again, differently" asks for a new analogy, and "Quiz me on this" asks one question at a time.
+
+**Video summaries.** The backend first asks Gemini to watch the YouTube video. If that fails, it tries the video's captions. If that fails too, it summarises the lesson text and the video's title and description. The app labels which one happened, so a summary made without the video is never shown as if the video was watched. Summaries are saved on the phone, so opening the same video again does not spend quota.
+
+**Save format version 5.** The saved state now also keeps your tutor chat, your chosen level, the lesson you opened last, and video summaries. `migrateState` still reads versions 1 to 4 and fills the new parts with empty values. Chats and summaries are included in Back up my progress and Restore.
+
+**Limits that protect the free quota.** The backend limits how long a question can be, how many requests one visitor can send per minute, and how many AI requests it answers per day. When Gemini says the quota is used up, the app shows a friendly message.
+
+**How to run the backend locally.** See `backend/README.md`. In short: in `backend/`, create a virtual environment, install `requirements-dev.txt`, copy `.env.example` to `.env` and paste your key, then run `uvicorn main:app --port 8000`. Run the app with `npm run dev`; on your computer it talks to `http://localhost:8000`.

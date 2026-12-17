@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Markdown } from '../components/Markdown'
+import { VisualCard } from '../components/visuals/VisualCard'
+import type { DiagramKind } from '../lib/api'
 import { SendIcon, SparkIcon } from '../components/icons'
 import { contextLesson } from '../lib/tutorContext'
 import { useTutor } from '../lib/useTutor'
@@ -32,7 +34,8 @@ function Dots() {
 }
 
 export function Tutor() {
-  const { state, setPendingQuestion, setTutorLevel, clearChat, recordLessonVisit } = useStore()
+  const { state, setPendingQuestion, setTutorLevel, clearChat, recordLessonVisit, saveVisual } = useStore()
+  const [savedNote, setSavedNote] = useState<string | null>(null)
   const { send, retry, busy, waking, streaming, failure } = useTutor()
   const location = useLocation()
   const navigate = useNavigate()
@@ -82,6 +85,22 @@ export function Tutor() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' })
   }, [messages.length, streaming, failure])
+
+  const lastUser = [...messages].reverse().find((m) => m.role === 'user')?.text
+
+  /** Ask for a diagram about the last question, or the current lesson if the chat is empty. */
+  function draw(kind: DiagramKind, label: string) {
+    if (busy) return
+    const about = lastUser ?? (lesson ? `the lesson "${lesson.lesson.title}"` : 'machine learning basics')
+    void send(`${label}: ${about}`.slice(0, 2000), { diagram: kind })
+  }
+
+  const DRAW_BUTTONS: { kind: DiagramKind; label: string }[] = [
+    { kind: 'draw', label: 'Draw it' },
+    { kind: 'visual', label: 'Show me visually' },
+    { kind: 'flowchart', label: 'Make a flowchart' },
+    { kind: 'summary', label: 'Turn this into a summary' },
+  ]
 
   function submit(event?: FormEvent) {
     event?.preventDefault()
@@ -193,6 +212,46 @@ export function Tutor() {
                 {message.level && <span className="font-medium normal-case tracking-normal">· {LEVELS[message.level - 1].label}</span>}
               </p>
               <Markdown source={message.text} />
+              {message.visual && (
+                <div className="mt-3">
+                  <VisualCard
+                    visual={message.visual}
+                    actions={
+                      <>
+                        <button
+                          type="button"
+                          disabled={!lesson}
+                          onClick={() => {
+                            if (!lesson || !message.visual) return
+                            saveVisual(lesson.lesson.id, message.visual)
+                            setSavedNote(`Saved to “${lesson.lesson.title}”.`)
+                          }}
+                          className="min-h-11 rounded-[10px] border border-line px-3 text-[14px] font-semibold text-brand-ink hover:bg-brand-soft disabled:opacity-50"
+                        >
+                          Save to lesson
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void send('Explain the visual you just drew, step by step.', {})}
+                          className="min-h-11 rounded-[10px] border border-line px-3 text-[14px] font-semibold text-brand-ink hover:bg-brand-soft"
+                        >
+                          Explain this visual
+                        </button>
+                      </>
+                    }
+                  />
+                  {savedNote && message.id === lastTutorId && (
+                    <p role="status" className="mt-1.5 text-[13px] text-muted">
+                      {savedNote}
+                    </p>
+                  )}
+                </div>
+              )}
+              {message.visualFailed && (
+                <p role="note" className="mt-3 rounded-xl border border-dashed border-line bg-canvas p-3 text-[14px] text-muted">
+                  The diagram could not be drawn this time. You can tap Draw it to try again.
+                </p>
+              )}
               {message.id === lastTutorId && endsWithTutor && !busy && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
@@ -245,6 +304,21 @@ export function Tutor() {
         )}
         <div ref={endRef} className="scroll-mb-44" />
       </div>
+
+      {!busy && (
+        <div aria-label="Visual help" className="flex gap-2 overflow-x-auto pb-1">
+          {DRAW_BUTTONS.map((item) => (
+            <button
+              key={item.kind}
+              type="button"
+              onClick={() => draw(item.kind, item.label)}
+              className="min-h-11 shrink-0 rounded-full border border-line bg-surface px-3.5 text-[14px] font-semibold text-brand-ink hover:bg-brand-soft"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <form
         onSubmit={submit}

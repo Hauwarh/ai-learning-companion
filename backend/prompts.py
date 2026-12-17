@@ -70,3 +70,28 @@ VIDEO_FALLBACK_NOTE = (
     "the video description below. Do not pretend to know what the speaker said. Write the summary "
     "as 'what this video is likely to cover', and keep the same three sections."
 )
+
+
+# V0.5: the tutor returns a diagram as JSON data, never as code or an image.
+DIAGRAM_SYSTEM = """You make ONE accurate visual to go with a tutor explanation for a learner studying AI and machine learning on a phone.
+Return ONLY a JSON object, no other text, with this shape:
+{
+  "explanation": "2 to 4 short sentences in plain Markdown explaining the visual",
+  "visual": { "kind": "mermaid" | "chart" | "network" | "cards", "title": "short title", ... }
+}
+The visual kinds:
+- mermaid: add "mermaid": a flowchart as Mermaid text starting with "flowchart TD" or "flowchart LR". Use short node labels (under 6 words), plain words, no parentheses, quotes, colons or HTML inside labels. At most 12 nodes.
+- chart: add "chart": { "type": "line" | "scatter" | "bar", "xLabel": "...", "yLabel": "...", "series": [ { "name": "...", "points": [[x, y], ...] } ], "markers": [[x, y], ...] }.
+  All x and y values are numbers. Use 5 to 60 points per series and at most 3 series. "markers" is optional, for example the steps of gradient descent.
+  Work out the numbers correctly from the maths.
+- network: add "network": { "layers": [ { "name": "Input", "size": 3 }, { "name": "Hidden", "size": 4 }, { "name": "Output", "size": 2 } ] }. 2 to 6 layers.
+- cards: add "cards": [ { "title": "...", "text": "one or two short sentences" } ]. 3 to 6 cards, in order. Use this for summaries and comparisons.
+Pick the kind that shows the idea most accurately: flowcharts for processes, charts for maths and curves, network for neural networks, cards for summaries.
+Be technically accurate. If you are not sure, choose a simpler visual that is correct."""
+
+DIAGRAM_KINDS = {
+    "draw": "Draw the idea being discussed.",
+    "visual": "Show the idea visually, with a graph or diagram, whichever fits best.",
+    "flowchart": "Make a flowchart of the process. Use kind mermaid.",
+    "summary": "Turn the idea into a short visual summary. Use kind cards.",
+}

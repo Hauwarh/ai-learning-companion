@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { AppState, ChatMessage, ResourceMark, ThemePreference, TutorLevel, VideoSummary } from './storage'
+import type { AppState, ChatMessage, ResourceMark, ThemePreference, TutorLevel, VideoSummary, SavedVisual } from './storage'
 
 export interface StoreValue {
   state: AppState
@@ -18,6 +18,8 @@ export interface StoreValue {
   clearChat: () => void
   setTutorLevel: (level: TutorLevel) => void
   setVideoSummary: (id: string, summary: VideoSummary | null) => void
+  saveVisual: (lessonId: string, visual: SavedVisual['visual']) => void
+  removeSavedVisual: (id: string) => void
   replaceState: (next: AppState) => void
   resetAll: () => void
 }

@@ -7,6 +7,7 @@
  * The Gemini key is only ever on the server.
  */
 import type { TutorLevel } from '../store/storage'
+import { validateVisual, type Visual } from '../visual/spec'
 
 const DEFAULT_LIVE_API = 'https://ai-learning-companion-api.onrender.com'
 
@@ -137,4 +138,33 @@ export async function summariseVideo(request: VideoSummaryRequest, signal?: Abor
     return { summary: data.summary, source: data.source === 'video' ? 'video' : 'lesson' }
   }
   throw new ApiError('server', 'The summary came back in a shape the app did not expect.')
+}
+
+export type DiagramKind = 'draw' | 'visual' | 'flowchart' | 'summary'
+
+export interface DiagramRequest {
+  message: string
+  kind: DiagramKind
+  level: TutorLevel
+  history: { role: 'user' | 'tutor'; text: string }[]
+  context: TutorContext
+  retry?: boolean
+}
+
+export interface DiagramResult {
+  explanation: string
+  /** Checked by validateVisual. Null when the tutor sent something that cannot be drawn. */
+  visual: Visual | null
+}
+
+/** Asks the backend for a diagram spec (V0.5). */
+export async function requestDiagram(request: DiagramRequest, signal?: AbortSignal): Promise<DiagramResult> {
+  const response = await post('/api/diagram', request, signal, 90_000)
+  const data: unknown = await response.json()
+  if (typeof data !== 'object' || data === null) {
+    throw new ApiError('server', 'The diagram came back in a shape the app did not expect.')
+  }
+  const explanation = 'explanation' in data && typeof data.explanation === 'string' ? data.explanation : ''
+  const visual = 'visual' in data ? validateVisual(data.visual) : null
+  return { explanation, visual }
 }

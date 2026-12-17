@@ -7,12 +7,14 @@ import { exerciseByLessonId } from '../data/exercises'
 import { LessonProse } from '../components/LessonProse'
 import { LessonVideo } from '../components/LessonVideo'
 import { ResourceCard } from '../components/ResourceCard'
+import { VisualCard } from '../components/visuals/VisualCard'
+import { lessonVisuals } from '../data/lessonVisuals'
 import { ArrowLeftIcon, CheckIcon, FlagIcon, SparkIcon } from '../components/icons'
 
 export function Lesson() {
   const { id } = useParams()
   const found = id ? lessonById(id) : undefined
-  const { state, setLessonComplete, setReviseLesson, recordLessonVisit } = useStore()
+  const { state, setLessonComplete, setReviseLesson, recordLessonVisit, removeSavedVisual } = useStore()
   const lessonId = found?.lesson.id
   const [panel, setPanel] = useState<{ id: string; which: 'notes' | 'code' | 'summary' } | null>(null)
   const [panelLesson, setPanelLesson] = useState(lessonId)
@@ -154,6 +156,46 @@ export function Lesson() {
           </Link>
         </div>
       </section>
+
+      {(lessonVisuals[lesson.id]?.length ?? 0) > 0 && (
+        <section aria-labelledby="see-it" className="space-y-3">
+          <h2 id="see-it" className="kicker">
+            See it visually
+          </h2>
+          {lessonVisuals[lesson.id].map((item, index) => (
+            <div key={index} className="paper p-3.5">
+              <VisualCard visual={item} framed={false} />
+            </div>
+          ))}
+        </section>
+      )}
+
+      {state.savedVisuals.some((item) => item.lessonId === lesson.id) && (
+        <section aria-labelledby="saved-visuals" className="space-y-3">
+          <h2 id="saved-visuals" className="kicker">
+            Saved from the tutor
+          </h2>
+          {state.savedVisuals
+            .filter((item) => item.lessonId === lesson.id)
+            .map((item) => (
+              <div key={item.id} className="paper p-3.5">
+                <VisualCard
+                  visual={item.visual}
+                  framed={false}
+                  actions={
+                    <button
+                      type="button"
+                      onClick={() => removeSavedVisual(item.id)}
+                      className="min-h-11 px-2 text-[14px] font-semibold text-brand-ink"
+                    >
+                      Remove
+                    </button>
+                  }
+                />
+              </div>
+            ))}
+        </section>
+      )}
 
       <section aria-labelledby="resources" className="space-y-3">
         <h2 id="resources" className="kicker">

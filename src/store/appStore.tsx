@@ -14,11 +14,13 @@ import {
   withActivity,
   withStudyDay,
   MAX_CHAT_MESSAGES,
+  MAX_SAVED_VISUALS,
   type AppState,
   type ChatMessage,
   type ResourceMark,
   type TutorLevel,
   type VideoSummary,
+  type SavedVisual,
   type ThemePreference,
 } from './storage'
 
@@ -163,6 +165,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  const saveVisual = useCallback((lessonId: string, visual: SavedVisual['visual']) => {
+    if (!/^[a-z0-9_-]{1,64}$/.test(lessonId)) return
+    setState((current) => {
+      const entry: SavedVisual = {
+        id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        lessonId,
+        visual,
+        at: new Date().toISOString(),
+      }
+      return { ...current, savedVisuals: [...current.savedVisuals, entry].slice(-MAX_SAVED_VISUALS) }
+    })
+  }, [])
+
+  const removeSavedVisual = useCallback((id: string) => {
+    setState((current) => ({ ...current, savedVisuals: current.savedVisuals.filter((item) => item.id !== id) }))
+  }, [])
+
   const replaceState = useCallback((next: AppState) => {
     const migrated = migrateState(next)
     if (migrated) setState(migrated)
@@ -188,6 +207,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       clearChat,
       setTutorLevel,
       setVideoSummary,
+      saveVisual,
+      removeSavedVisual,
       replaceState,
       resetAll,
     }),
@@ -208,6 +229,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       clearChat,
       setTutorLevel,
       setVideoSummary,
+      saveVisual,
+      removeSavedVisual,
       replaceState,
       resetAll,
     ],

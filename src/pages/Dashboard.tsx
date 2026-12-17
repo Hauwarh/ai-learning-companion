@@ -177,7 +177,7 @@ export function Dashboard() {
             My Progress
           </Link>
           <Link to="/reflect" className="flex min-h-12 items-center rounded-[10px] border border-line px-3 text-[14.5px] font-semibold text-brand-ink hover:bg-brand-soft">
-            Session reflection
+            Reflection
           </Link>
         </div>
         {reviseFirst && (

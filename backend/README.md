@@ -9,6 +9,8 @@ can be read by anyone who opens the site.
 | `GET /api/health` | Says whether the server is awake and has a key |
 | `POST /api/tutor` | Answers a question at one of four levels (streamed as plain text) |
 | `POST /api/video-summary` | Summarises a lesson video (Gemini watches it; falls back to lesson text and says so) |
+| `POST /api/diagram` | Returns a diagram spec (JSON) for the tutor's Draw it buttons (V0.5) |
+| `POST /api/grade` | Feedback on an "explain in your own words" quiz answer (V0.6) |
 
 The server stores nothing about the learner. It keeps a small in-memory counter per visitor to limit
 requests per minute, plus a daily cap to protect the free Gemini quota.

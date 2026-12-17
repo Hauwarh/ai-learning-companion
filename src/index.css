@@ -343,3 +343,33 @@ body {
   border-color: var(--color-brand);
   outline: none;
 }
+
+/* V0.5 visuals: chart lines, network nodes. Light values first, then dark. */
+:root {
+  --viz-1: #232c6b;
+  --viz-2: #b8426c;
+  --viz-3: #2f8a4c;
+  --viz-4: #2b7fb8;
+  --viz-marker: #fff3c4;
+  --viz-edge: #b9c0d6;
+  --viz-in: #fff3c4;
+  --viz-hidden: #eef0f8;
+  --viz-out: #fde0ea;
+}
+.dark {
+  --viz-1: #a9b8ff;
+  --viz-2: #f6a8c4;
+  --viz-3: #8fd9a3;
+  --viz-4: #86cefb;
+  --viz-marker: #3a3320;
+  --viz-edge: #4a5677;
+  --viz-in: #4a4222;
+  --viz-hidden: #2a3352;
+  --viz-out: #4a2c3c;
+}
+.mermaid-box svg {
+  max-width: 100% !important;
+  height: auto !important;
+  display: block;
+  margin: 0 auto;
+}

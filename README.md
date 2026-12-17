@@ -1,4 +1,4 @@
-# AI Learning Companion (V0.4)
+# AI Learning Companion (V0.5)
 
 A personal, phone-friendly web app for learning AI and machine learning, one day at a time.
 V0.3 colours lesson code, plays a YouTube link only after you tap it, and replaces the
@@ -8,6 +8,16 @@ V0.4 adds an AI tutor, simple explanations at four levels, and video summaries, 
 If you are learning how this was built, start with [LEARNING_NOTES.md](LEARNING_NOTES.md).
 
 Picking this project up, or handing it to another AI? Start with [HANDOFF.md](HANDOFF.md).
+
+V0.5 adds visual learning: diagrams and graphs in lessons, and "Draw it" buttons in the tutor.
+
+## What's in V0.5
+
+- **See it visually** in many lessons: Mermaid flowcharts, small SVG graphs (gradient descent, the bell curve, sigmoid, overfitting) and a structured neural network diagram. These work offline.
+- **Tutor visual buttons**: Draw it, Show me visually, Make a flowchart, Turn this into a summary. The backend route `POST /api/diagram` returns a diagram spec as JSON, which the app checks before drawing. Broken diagrams show a calm message.
+- **Save to lesson** keeps a tutor visual on the current lesson. Mermaid is downloaded only when a flowchart is shown.
+- **Save format version 6** stores visuals as text. Versions 1 to 5 still restore.
+- AI image generation was skipped on purpose: structured diagrams are more accurate.
 
 ## What's in V0.4
 

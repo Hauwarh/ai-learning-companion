@@ -1,5 +1,5 @@
 """
-AI Learning Companion: tutor backend (V0.4).
+AI Learning Companion: tutor backend (V0.4, diagrams added in V0.5).
 
 A very small FastAPI app. The Gemini key is read from the GEMINI_API_KEY environment
 variable and never leaves this server. The app (frontend) only talks to these routes:
@@ -7,6 +7,7 @@ variable and never leaves this server. The app (frontend) only talks to these ro
   GET  /api/health         is the server awake?
   POST /api/tutor          chat answer, streamed as plain text
   POST /api/video-summary  short summary of a lesson video
+  POST /api/diagram        a diagram spec (JSON) for the tutor's "Draw it" buttons (V0.5)
 
 The server does not store anything about the learner.
 """
@@ -28,7 +29,9 @@ from google.genai import errors as genai_errors
 from google.genai import types
 from pydantic import BaseModel, Field
 
-from prompts import LEVELS, MODE_HINTS, TUTOR_SYSTEM, VIDEO_FALLBACK_NOTE, VIDEO_SYSTEM
+import json
+
+from prompts import DIAGRAM_KINDS, DIAGRAM_SYSTEM, LEVELS, MODE_HINTS, TUTOR_SYSTEM, VIDEO_FALLBACK_NOTE, VIDEO_SYSTEM
 
 # A local .env file is optional and only for development. It is never committed.
 try:
@@ -342,3 +345,70 @@ async def video_summary(body: VideoRequest, request: Request) -> JSONResponse:
     if not response.text or not response.text.strip():
         raise HTTPException(502, "The tutor sent an empty summary. Please try again.")
     return JSONResponse({"summary": response.text.strip(), "source": "lesson", "model": get_model()})
+
+
+# ---------------------------------------------------------------- V0.5 diagrams
+class DiagramRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+    kind: Literal["draw", "visual", "flowchart", "summary"] = "draw"
+    level: int = Field(default=2, ge=1, le=4)
+    history: list[ChatTurn] = Field(default_factory=list, max_length=12)
+    context: LearnerContext = Field(default_factory=LearnerContext)
+    # Set by the app when the first diagram could not be drawn, so the model tries once more.
+    retry: bool = False
+
+
+def parse_json_object(text: str) -> dict | None:
+    """The JSON object in the model's answer, even if it wrapped it in a code fence."""
+    cleaned = re.sub(r"^\s*```(?:json)?|```\s*$", "", text.strip()).strip()
+    start, end = cleaned.find("{"), cleaned.rfind("}")
+    if start == -1 or end <= start:
+        return None
+    try:
+        data = json.loads(cleaned[start : end + 1])
+    except ValueError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+@app.post("/api/diagram")
+async def diagram(body: DiagramRequest, request: Request) -> JSONResponse:
+    check_rate_limit(request, "diagram", _env_int("RATE_LIMIT_PER_MIN", 15))
+    client = get_client()
+    system = "\n\n".join(
+        part
+        for part in (
+            DIAGRAM_SYSTEM,
+            "Requested: " + DIAGRAM_KINDS[body.kind],
+            "Explanation level: " + LEVELS[body.level],
+            "The previous diagram could not be drawn. Return simpler, strictly valid JSON this time." if body.retry else "",
+            format_context(body.context),
+        )
+        if part
+    )
+    lines = [f"{'Learner' if t.role == 'user' else 'Tutor'}: {t.text[:1500]}" for t in body.history[-6:]]
+    prompt = ("Recent conversation:\n" + "\n".join(lines) + "\n\n" if lines else "") + "Request: " + body.message
+    try:
+        response = await client.aio.models.generate_content(
+            model=get_model(),
+            contents=prompt,
+            config=_config(system, 1200, response_mime_type="application/json"),
+        )
+    except genai_errors.APIError as exc:
+        raise friendly_error(exc)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise friendly_error(exc)
+    data = parse_json_object(response.text or "")
+    if data is None:
+        # The app shows a calm message and can ask once more.
+        return JSONResponse({"explanation": "", "visual": None})
+    explanation = data.get("explanation")
+    visual = data.get("visual")
+    return JSONResponse(
+        {
+            "explanation": explanation[:3000] if isinstance(explanation, str) else "",
+            "visual": visual if isinstance(visual, dict) else None,
+        }
+    )

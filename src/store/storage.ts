@@ -1,3 +1,4 @@
+import { validateVisual, type Visual } from '../visual/spec'
 /**
  * Saved-data shape and localStorage helpers, shared by the store and backup/restore.
  *
@@ -9,6 +10,8 @@
  * and the dates a lesson was opened or completed.
  * Version 5 adds the tutor chat, the chosen explanation level, the lesson the tutor
  * should use as context, and cached AI video summaries.
+ * Version 6 adds an optional visual (diagram, graph, network or summary cards) on a
+ * tutor message, and the visuals saved to a lesson.
  * Old saves are still read: see migrateState.
  */
 export const STORAGE_KEY = 'ai-learning-companion:v1'
@@ -35,6 +38,10 @@ export interface ChatMessage {
   at: string
   /** Explanation level the tutor used (tutor messages only). */
   level?: TutorLevel
+  /** V0.5: a diagram drawn with this answer. Only its source is saved. */
+  visual?: Visual
+  /** V0.5: the visual was asked for but came back broken. */
+  visualFailed?: boolean
 }
 
 /**
@@ -49,9 +56,19 @@ export interface VideoSummary {
 
 export const MAX_CHAT_MESSAGES = 120
 
+/** V0.5: a visual the learner saved from the tutor, shown on a lesson. */
+export interface SavedVisual {
+  id: string
+  lessonId: string
+  visual: Visual
+  at: string
+}
+
+export const MAX_SAVED_VISUALS = 40
+
 export interface AppState {
   /** Bumped when the saved shape changes. */
-  version: 5
+  version: 6
   name: string
   /** Plan item id -> done? Ids look like "py-refresh:read". */
   planDone: Record<string, boolean>
@@ -84,10 +101,12 @@ export interface AppState {
   tutorLessonId: string
   /** Resource id -> AI summary, kept so the same video is not summarised twice. */
   videoSummaries: Record<string, VideoSummary>
+  /** Visuals saved from the tutor, oldest first. */
+  savedVisuals: SavedVisual[]
 }
 
 export const defaultState: AppState = {
-  version: 5,
+  version: 6,
   name: '',
   planDone: {},
   completedLessons: {},
@@ -105,6 +124,7 @@ export const defaultState: AppState = {
   tutorLevel: 2,
   tutorLessonId: '',
   videoSummaries: {},
+  savedVisuals: [],
 }
 
 const ID_RE = /^[a-z0-9_-]{1,64}$/
@@ -179,6 +199,11 @@ function chatList(value: unknown): ChatMessage[] {
     const id = typeof item.id === 'string' && item.id.length > 0 && item.id.length <= 64 ? item.id : `m${out.length}-${Date.now().toString(36)}`
     const message: ChatMessage = { id, role: item.role, text: item.text.slice(0, 8000), at: isoOrNow(item.at) }
     if (item.role === 'tutor' && isLevel(item.level)) message.level = item.level
+    if (item.role === 'tutor') {
+      const visual = validateVisual(item.visual)
+      if (visual) message.visual = visual
+      else if (item.visualFailed === true) message.visualFailed = true
+    }
     out.push(message)
   }
   return out.slice(-MAX_CHAT_MESSAGES)
@@ -196,6 +221,19 @@ function summaryMap(value: unknown): Record<string, VideoSummary> {
   return out
 }
 
+function savedVisualList(value: unknown): SavedVisual[] {
+  if (!Array.isArray(value)) return []
+  const out: SavedVisual[] = []
+  for (const item of value) {
+    if (!isRecord(item) || typeof item.lessonId !== 'string' || !ID_RE.test(item.lessonId)) continue
+    const visual = validateVisual(item.visual)
+    if (!visual) continue
+    const id = typeof item.id === 'string' && item.id.length > 0 && item.id.length <= 64 ? item.id : `v${out.length}`
+    out.push({ id, lessonId: item.lessonId, visual, at: isoOrNow(item.at) })
+  }
+  return out.slice(-MAX_SAVED_VISUALS)
+}
+
 function dateList(value: unknown): string[] {
   if (!Array.isArray(value)) return []
   const seen = new Set<string>()
@@ -207,14 +245,14 @@ function dateList(value: unknown): string[] {
 }
 
 /**
- * Turn saved JSON (v1 through v4, or the current v5) into the current shape.
+ * Turn saved JSON (v1 through v5, or the current v6) into the current shape.
  * Returns null when the data is not a save from this app.
  * v1's moduleProgress percentages are dropped on purpose.
  */
 export function migrateState(value: unknown): AppState | null {
   if (!isRecord(value)) return null
   const v = value.version
-  if (v !== 1 && v !== 2 && v !== 3 && v !== 4 && v !== 5) return null
+  if (v !== 1 && v !== 2 && v !== 3 && v !== 4 && v !== 5 && v !== 6) return null
   if (typeof value.name !== 'string') return null
   if (!isRecord(value.planDone)) return null
   // v1 always stored moduleProgress. Reject files that are missing it so a
@@ -233,7 +271,7 @@ export function migrateState(value: unknown): AppState | null {
   if (studyDates.length === 0 && lastActiveDate) studyDates = [lastActiveDate]
 
   return {
-    version: 5,
+    version: 6,
     name: value.name,
     planDone: boolMap(value.planDone),
     completedLessons: boolMap(value.completedLessons),
@@ -252,6 +290,8 @@ export function migrateState(value: unknown): AppState | null {
     tutorLevel: isLevel(value.tutorLevel) ? value.tutorLevel : 2,
     tutorLessonId: typeof value.tutorLessonId === 'string' && ID_RE.test(value.tutorLessonId) ? value.tutorLessonId : '',
     videoSummaries: summaryMap(value.videoSummaries),
+    // v1–v5 had no saved visuals.
+    savedVisuals: savedVisualList(value.savedVisuals),
   }
 }
 

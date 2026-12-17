@@ -1,5 +1,8 @@
 import { Fragment, type ReactNode } from 'react'
+import { lazy, Suspense } from 'react'
 import { CodeSample } from './LessonProse'
+
+const MermaidView = lazy(() => import('./visuals/MermaidView').then((m) => ({ default: m.MermaidView })))
 
 /**
  * Shows the small amount of Markdown the tutor writes: paragraphs, ### headings, bullet and
@@ -99,6 +102,16 @@ export function Markdown({ source }: { source: string }) {
       {blocks.map((block, index) => {
         switch (block.type) {
           case 'code':
+            // V0.5: a mermaid block in a tutor answer is drawn as a flowchart.
+            if (block.language === 'mermaid') {
+              return (
+                <Suspense key={index} fallback={<p className="text-[14px] text-muted">Drawing the diagram…</p>}>
+                  <div className="rounded-[12px] border border-line bg-surface p-3">
+                    <MermaidView source={block.code} />
+                  </div>
+                </Suspense>
+              )
+            }
             return <CodeSample key={index} code={block.code} language={block.language} />
           case 'h':
             return (

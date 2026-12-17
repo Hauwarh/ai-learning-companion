@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ApiError, OFFLINE_MESSAGE, streamTutor, type TutorRequest } from './api'
+import { ApiError, OFFLINE_MESSAGE, requestDiagram, streamTutor, type DiagramKind, type TutorRequest } from './api'
+import { visualAsText } from '../visual/spec'
 import { buildContext } from './tutorContext'
 import { useStore } from '../store/storeContext'
 import type { ChatMessage, TutorLevel } from '../store/storage'
@@ -10,6 +11,8 @@ function newId(): string {
 
 export interface SendOptions {
   mode?: TutorRequest['mode']
+  /** V0.5: ask for a diagram instead of a text answer. */
+  diagram?: DiagramKind
   level?: TutorLevel
   /** Retry: the question is already in the chat, so do not add it again. */
   alreadyInChat?: boolean
@@ -53,7 +56,11 @@ export function useTutor() {
       // Chat so far, not counting the question being asked now.
       let before = current.tutorChats
       if (options.alreadyInChat && before.at(-1)?.role === 'user' && before.at(-1)?.text === text) before = before.slice(0, -1)
-      const history = before.slice(-10).map((item) => ({ role: item.role, text: item.text.slice(0, 4000) }))
+      // A visual in an earlier answer is described in the history, so "explain the second box" works.
+      const history = before.slice(-10).map((item) => ({
+        role: item.role,
+        text: (item.visual ? `${item.text}\n\n[Visual shown: ${visualAsText(item.visual).slice(0, 1500)}]` : item.text).slice(0, 4000),
+      }))
 
       if (!options.alreadyInChat) {
         addChatMessages([{ id: newId(), role: 'user', text, at: new Date().toISOString() }])
@@ -67,6 +74,22 @@ export function useTutor() {
       const abort = new AbortController()
       controller.current = abort
       try {
+        if (options.diagram) {
+          const ask = { message: text, kind: options.diagram, level, history, context: buildContext(current) }
+          let result = await requestDiagram(ask, abort.signal)
+          if (!result.visual) result = await requestDiagram({ ...ask, retry: true }, abort.signal)
+          const reply: ChatMessage = {
+            id: newId(),
+            role: 'tutor',
+            text: result.explanation.trim() || (result.visual ? 'Here is the visual.' : 'Sorry, I could not draw that one. Try asking in a different way.'),
+            at: new Date().toISOString(),
+            level,
+          }
+          if (result.visual) reply.visual = result.visual
+          else reply.visualFailed = true
+          addChatMessages([reply])
+          return reply.text
+        }
         const answer = (
           await streamTutor(
             { message: text, level, mode, history, context: buildContext(current) },
